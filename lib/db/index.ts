@@ -44,14 +44,9 @@ function isConnectionRefused(err: any): boolean {
   return false;
 }
 
-function isLocalDatabaseUrl(): boolean {
-  if (!DATABASE_URL) return true;
-  return DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1');
-}
-
+// Never in production: writes to the in-memory engine are lost on restart.
 function shouldAllowDevMemoryFallback(err: any): boolean {
-  const isConnRefused = err === null || isConnectionRefused(err);
-  return isConnRefused && (process.env.NODE_ENV !== 'production' || isLocalDatabaseUrl());
+  return process.env.NODE_ENV !== 'production' && (err === null || isConnectionRefused(err));
 }
 
 function switchToDevMemory(reason: string): Pool {

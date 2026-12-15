@@ -144,7 +144,7 @@ export async function processAndStoreDocument(
   // 3. Process Images using Sharp
   if (signature.detectedMimeType !== 'application/pdf') {
     try {
-      const pipeline = sharp(fileBuffer, { failOnError: true })
+      const pipeline = sharp(fileBuffer, { failOn: "warning" })
         .rotate() // Auto-rotate based on EXIF orientation
         .resize(2400, 2400, {
           fit: 'inside',

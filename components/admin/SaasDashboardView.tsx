@@ -564,7 +564,7 @@ export function SaasDashboardView({
         </div>
 
         {/* Card 3 (3 Cols): Time Tracker Card */}
-        <div className="lg:col-span-3 p-6 rounded-3xl bg-gradient-to-br from-[#042017] via-[#062c20] to-[#02130e] text-white flex flex-col justify-between relative overflow-hidden shadow-xl shadow-[#042017]/30 group">
+        <div className="lg:col-span-3 p-6 rounded-3xl bg-accent border-b-4 border-brand text-white flex flex-col justify-between relative overflow-hidden shadow-xl shadow-[#042017]/30 group">
           <div className="absolute inset-0 opacity-20 pointer-events-none">
             <svg viewBox="0 0 100 100" className="w-full h-full object-cover">
               <circle cx="50" cy="50" r="40" stroke="currentColor" fill="none" strokeWidth="0.5" />

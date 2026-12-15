@@ -78,13 +78,14 @@ export default function ContactPage() {
             </a>
           </div>
 
-          <div className="rounded-lg overflow-hidden border border-steel-200 aspect-[21/9] relative bg-steel-100 flex items-center justify-center text-steel-500 text-xs">
-            <div className="text-center p-4">
-              <MapPin className="w-8 h-8 text-brand mx-auto mb-2 animate-bounce" />
-              <p className="font-bold text-accent text-sm">Thirupathi Steels Yard Location</p>
-              <p className="text-xs text-steel-600 mt-0.5">{BUSINESS_INFO.address.street}, {BUSINESS_INFO.address.city} – {BUSINESS_INFO.address.postalCode}</p>
-              <p className="text-[11px] text-steel-500 mt-1 font-mono">Coordinates: 11.63° N, 78.14° E (Salem)</p>
-            </div>
+          <div className="border-2 border-accent aspect-[21/9] min-h-[280px] relative bg-steel-100">
+            <iframe
+              title="Thirupathi Steels yard location on Google Maps"
+              src="https://www.google.com/maps?q=Seelanaickenpatti+Salem+Tamil+Nadu&z=14&output=embed"
+              className="absolute inset-0 w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
         </div>
       </Section>

@@ -40,9 +40,13 @@ const config: Config = {
           950: '#0F161A',
         },
         accent: {
-          DEFAULT: '#263238', // Dark Slate Accent
-          dark: '#1B2428',
-          light: '#37474F',
+          DEFAULT: '#12191D', // Blackened steel
+          dark: '#0A0F12',
+          light: '#1F2A30',
+        },
+        hazard: {
+          DEFAULT: '#FFB000', // Safety yellow: used sparingly for marks and active states
+          dark: '#E09A00',
         },
         neutral: {
           DEFAULT: '#F5F7F7', // Light Industrial Neutral
@@ -61,16 +65,27 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['var(--font-display)', 'Impact', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
       boxShadow: {
-        'card': '0 1px 3px 0 rgba(38, 50, 56, 0.08), 0 1px 2px -1px rgba(38, 50, 56, 0.06)',
-        'card-hover': '0 10px 25px -5px rgba(38, 50, 56, 0.12), 0 8px 10px -6px rgba(38, 50, 56, 0.08)',
-        'brand': '0 4px 14px 0 rgba(0, 140, 132, 0.25)',
-        'brand-hover': '0 6px 20px 0 rgba(0, 140, 132, 0.35)',
+        // Hard offset shadows: plate-and-bolt look instead of soft blur
+        'card': '0 0 0 1px rgba(18, 25, 29, 0.06)',
+        'card-hover': '4px 4px 0 0 #12191D',
+        'brand': '3px 3px 0 0 #00524D',
+        'brand-hover': '5px 5px 0 0 #00524D',
       },
+      // Squared corners everywhere; rounded-full is still a full circle for dots and avatars
       borderRadius: {
-        'brand': '0.5rem',
+        none: '0',
+        sm: '1px',
+        DEFAULT: '2px',
+        md: '2px',
+        lg: '3px',
+        xl: '3px',
+        '2xl': '4px',
+        '3xl': '4px',
+        brand: '2px',
       },
     },
   },

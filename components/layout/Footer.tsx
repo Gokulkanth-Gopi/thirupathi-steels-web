@@ -7,7 +7,8 @@ import { MapPin, Phone, MessageCircle, ShieldCheck, Scale, Clock } from 'lucide-
 
 export function Footer() {
   return (
-    <footer className="bg-accent text-steel-200 border-t border-steel-700/80">
+    <footer className="bg-accent text-steel-300">
+      <div className="hazard-bar" />
       {/* Trust & Quality Banner */}
       <div className="border-b border-steel-700/60 bg-accent-dark/50 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

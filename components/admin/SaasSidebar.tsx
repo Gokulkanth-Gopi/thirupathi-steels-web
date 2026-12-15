@@ -296,7 +296,7 @@ export function SaasSidebar({
       </div>
 
       {/* Bottom Live System Indicator */}
-      {/* <div className="mt-6 p-4 rounded-2xl bg-gradient-to-br from-[#0c382b] via-[#092d22] to-[#041a13] text-white relative overflow-hidden shadow-lg shadow-[#0c382b]/25 group">
+      {/* <div className="mt-6 p-4 rounded-2xl bg-accent border-b-4 border-brand text-white relative overflow-hidden shadow-lg shadow-[#0c382b]/25 group">
         <div className="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border border-emerald-500/20 pointer-events-none group-hover:scale-110 transition-transform duration-700" />
         <div className="absolute -right-2 -bottom-2 w-20 h-20 rounded-full border border-emerald-400/25 pointer-events-none" />
 

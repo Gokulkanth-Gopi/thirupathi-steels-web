@@ -27,7 +27,7 @@ async function runBillsPlaywrightE2E() {
   await page.goto(`${BASE_URL}/admin/login`, { waitUntil: 'networkidle' });
 
   await page.fill('input[type="text"]', 'admin');
-  await page.fill('input[type="password"]', 'SalemYard@2026!');
+  await page.fill('input[type="password"]', process.env.ADMIN_PASSWORD || 'SalemYard@2026!');
   await page.click('button[type="submit"]');
   await page.waitForTimeout(1000);
 

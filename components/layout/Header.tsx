@@ -24,9 +24,9 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b border-steel-200 shadow-sm">
+    <header className="sticky top-0 z-50 w-full bg-white border-b-4 border-accent">
       {/* Top Utility Bar: Salem Address + Direct Verified Phone Call */}
-      <div className="hidden md:block bg-accent text-steel-200 text-xs py-2 border-b border-accent-dark">
+      <div className="hidden xl:block bg-accent-dark text-steel-300 font-mono text-[11px] uppercase tracking-wider py-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-steel-300">
@@ -74,17 +74,17 @@ export function Header() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-accent group-hover:text-brand transition-colors">
+              <span className="whitespace-nowrap font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none tracking-wide text-accent group-hover:text-brand transition-colors">
                 THIRUPATHI <span className="text-brand">STEELS</span>
               </span>
-              <span className="text-[11px] tracking-wide text-steel-600 font-medium uppercase">
+              <span className="hidden sm:block whitespace-nowrap font-mono text-[10px] tracking-widest text-steel-600 font-medium uppercase mt-1">
                 Salem TMT Steel Retailer & Stockist
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+          <nav className="hidden xl:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 pathname === item.href || (item.href === '/tmt-products' && pathname === '/products');
@@ -93,16 +93,16 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'px-3 py-2 rounded-md text-sm font-semibold transition-all duration-150 cursor-pointer',
+                    'px-2 xl:px-3 py-2 whitespace-nowrap font-display text-base xl:text-lg font-bold uppercase tracking-wider border-b-4 transition-colors duration-150 cursor-pointer',
                     isActive
-                      ? 'text-brand bg-brand-50 border-b-2 border-brand font-bold'
-                      : 'text-accent hover:text-brand hover:bg-neutral'
+                      ? 'text-accent border-hazard'
+                      : 'text-accent border-transparent hover:text-brand hover:border-brand'
                   )}
                 >
                   <span className="flex items-center gap-1.5">
                     {item.label}
                     {item.isLive && (
-                      <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <span className="inline-flex items-center px-1.5 rounded-sm font-mono text-[10px] font-bold bg-hazard text-accent">
                         LIVE
                       </span>
                     )}
@@ -118,7 +118,7 @@ export function Header() {
               href={BUSINESS_INFO.whatsapp.link}
               variant="whatsapp"
               size="sm"
-              className="hidden xl:inline-flex"
+              className="hidden 2xl:inline-flex"
             >
               <MessageCircle className="w-4 h-4" />
               <span>WhatsApp</span>
@@ -128,6 +128,7 @@ export function Header() {
               href="/live-stock"
               variant="primary"
               size="sm"
+              className="whitespace-nowrap"
             >
               <span>Live Stock</span>
             </Button>
@@ -136,7 +137,7 @@ export function Header() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg text-accent hover:text-brand hover:bg-neutral focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer"
+            className="xl:hidden p-2 rounded-lg text-accent hover:text-brand hover:bg-neutral focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -147,7 +148,7 @@ export function Header() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-steel-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg">
+        <div className="xl:hidden border-t border-steel-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href || (item.href === '/tmt-products' && pathname === '/products');
@@ -157,15 +158,15 @@ export function Header() {
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
                 className={cn(
-                  'flex items-center justify-between px-4 py-3 rounded-lg text-sm font-semibold transition-colors',
+                  'flex items-center justify-between px-4 py-3 font-display text-xl font-bold uppercase tracking-wider transition-colors',
                   isActive
-                    ? 'bg-brand-50 text-brand font-bold border-l-4 border-brand'
+                    ? 'bg-brand-50 text-accent border-l-4 border-hazard'
                     : 'text-accent hover:bg-neutral hover:text-brand'
                 )}
               >
                 <span>{item.label}</span>
                 {item.isLive && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-sm font-mono text-xs font-bold bg-hazard text-accent">
                     LIVE
                   </span>
                 )}

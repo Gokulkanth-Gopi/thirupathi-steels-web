@@ -133,7 +133,7 @@ function AdminBillsContent() {
 
         {/* Metric Summary Cards - Dashboard Visual Reference */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0c4a3b] via-[#093c30] to-[#04281f] text-white shadow-sm flex flex-col justify-between group">
+          <div className="p-5 rounded-2xl bg-accent border-b-4 border-brand text-white shadow-sm flex flex-col justify-between group">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-200/90">
                 Inward TMT Volume

@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { APPROVED_BRANDS } from '@/lib/constants/brands';
+import { BUSINESS_INFO } from '@/lib/constants/business';
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -17,14 +17,23 @@ export function ContactForm() {
     message: '',
   });
 
+  // There is no enquiry backend: the message goes to the yard's WhatsApp, sent by the customer.
+  const enquiryUrl = `https://wa.me/${BUSINESS_INFO.whatsapp.number}?text=${encodeURIComponent(
+    [
+      'TMT pricing enquiry',
+      `Name: ${formData.name}`,
+      `Phone: ${formData.phone}`,
+      `Brand: ${formData.brand}`,
+      `Quantity: ${formData.quantity || '-'}`,
+      `Site: ${formData.location || '-'}`,
+      `Notes: ${formData.message || '-'}`,
+    ].join('\n')
+  )}`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    // Client-side UI validation & simulated submission feedback
-    setTimeout(() => {
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 600);
+    window.open(enquiryUrl, '_blank', 'noopener,noreferrer');
+    setSubmitted(true);
   };
 
   if (submitted) {
@@ -33,10 +42,17 @@ export function ContactForm() {
         <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-6 h-6" />
         </div>
-        <h3 className="text-xl font-extrabold text-accent">Enquiry Received Successfully!</h3>
+        <h3 className="text-xl font-extrabold text-accent">One more step: press send in WhatsApp</h3>
         <p className="text-sm text-steel-700 max-w-md mx-auto leading-relaxed">
-          Thank you, <strong className="text-accent">{formData.name}</strong>. Our Salem yard sales team has received your request and will call you on{' '}
-          <strong className="text-accent">{formData.phone}</strong> with today&apos;s steel rates and dispatch schedule.
+          Your enquiry is filled in and addressed to our Salem yard. It reaches us only after you send it.{' '}
+          <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">
+            Open WhatsApp
+          </a>{' '}
+          or call{' '}
+          <a href={`tel:${BUSINESS_INFO.phones[0].tel}`} className="font-bold text-brand underline">
+            {BUSINESS_INFO.phones[0].display}
+          </a>
+          .
         </p>
         <div className="pt-2">
           <Button
@@ -78,10 +94,10 @@ export function ContactForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+            <label htmlFor="cf-name" className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
               Your Name / Firm Name *
             </label>
-            <input
+            <input id="cf-name"
               type="text"
               required
               value={formData.name}
@@ -92,10 +108,10 @@ export function ContactForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+            <label htmlFor="cf-phone" className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
               Contact Phone Number *
             </label>
-            <input
+            <input id="cf-phone"
               type="tel"
               required
               value={formData.phone}
@@ -108,10 +124,10 @@ export function ContactForm() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+            <label htmlFor="cf-brand" className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
               Preferred TMT Brand
             </label>
-            <select
+            <select id="cf-brand"
               value={formData.brand}
               onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
               className="w-full px-3.5 py-2.5 bg-neutral border border-steel-200 rounded-lg text-sm text-accent focus:outline-none focus:border-brand focus:bg-white"
@@ -126,10 +142,10 @@ export function ContactForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+            <label htmlFor="cf-quantity" className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
               Estimated Quantity (Tons)
             </label>
-            <input
+            <input id="cf-quantity"
               type="text"
               value={formData.quantity}
               onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
@@ -140,10 +156,10 @@ export function ContactForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+          <label htmlFor="cf-location" className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
             Delivery Site Location in Salem / Nearby Districts
           </label>
-          <input
+          <input id="cf-location"
             type="text"
             value={formData.location}
             onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -153,10 +169,10 @@ export function ContactForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
+          <label htmlFor="cf-message" className="block text-xs font-bold uppercase tracking-wider text-accent mb-1.5">
             Specific Requirements / Notes
           </label>
-          <textarea
+          <textarea id="cf-message"
             rows={3}
             value={formData.message}
             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -169,11 +185,10 @@ export function ContactForm() {
           type="submit"
           variant="primary"
           size="lg"
-          disabled={submitting}
           className="w-full justify-center"
         >
           <Send className="w-4 h-4 mr-2" />
-          <span>{submitting ? 'Sending Enquiry...' : 'Submit Pricing Enquiry'}</span>
+          <span>Send Enquiry on WhatsApp</span>
         </Button>
       </form>
     </div>

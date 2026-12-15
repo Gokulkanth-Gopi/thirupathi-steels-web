@@ -76,7 +76,7 @@ export function SaasAdminLayout({
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#F4F5F7] flex flex-col items-center justify-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0c4a3b] via-[#093c30] to-[#04281f] flex items-center justify-center text-white shadow-lg animate-pulse">
+        <div className="w-12 h-12 rounded-2xl bg-accent border-b-4 border-brand flex items-center justify-center text-white shadow-lg animate-pulse">
           <ShieldCheck className="w-6 h-6 text-emerald-400" />
         </div>
         <div className="text-xs font-mono font-bold text-steel-600 tracking-wider">

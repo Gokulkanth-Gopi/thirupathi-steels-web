@@ -1,6 +1,5 @@
 import { execute, query } from '../lib/db';
 import { calculateStockStatus } from '../lib/db/stock';
-import { hashPassword } from '../lib/auth';
 
 /**
  * Seed script for Thirupathi Steels PostgreSQL database.
@@ -65,33 +64,14 @@ async function seed() {
     );
   }
 
-  // 3. Seed Default Admin Users (Password: SalemYard@2026!)
-  const defaultPasswordHash = hashPassword('SalemYard@2026!');
-  const adminUsers = [
-    { id: 'usr_admin_01', username: 'admin', fullName: 'Salem Yard Administrator', role: 'admin' },
-    { id: 'usr_manager_01', username: 'yardmanager', fullName: 'Salem Yard Dispatch Manager', role: 'yard_manager' },
-  ];
-
-  for (const u of adminUsers) {
-    await execute(
-      `INSERT INTO admin_users (id, username, password_hash, full_name, role, is_active, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, TRUE, ?, ?)
-       ON CONFLICT (id) DO UPDATE SET
-         username = EXCLUDED.username,
-         password_hash = EXCLUDED.password_hash,
-         full_name = EXCLUDED.full_name,
-         role = EXCLUDED.role,
-         updated_at = EXCLUDED.updated_at`,
-      [u.id, u.username, defaultPasswordHash, u.fullName, u.role, now, now]
-    );
-  }
+  // Staff logins are set separately: npm run db:admin-password
 
   const brandCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM brands');
   const diameterCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM diameters');
   const lotCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM stock_lots');
   const adminCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM admin_users');
 
-  console.log('✅ Seed completed successfully (Master catalog & staff credentials initialized)!');
+  console.log('✅ Seed completed successfully (Master catalog initialized)!');
   console.log(`🏷️  Approved Brands: ${brandCount[0]?.count}`);
   console.log(`📏 Diameters: ${diameterCount[0]?.count}`);
   console.log(`📦 Stock Lots: ${lotCount[0]?.count}`);
