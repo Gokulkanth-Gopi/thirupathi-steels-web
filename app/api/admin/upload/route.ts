@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const originalName = file.name || 'image.png';
     const ext = path.extname(originalName).toLowerCase();
 
-    if (!ALLOWED_MIME_TYPES.has(mimeType) && !ALLOWED_EXTENSIONS.has(ext)) {
+    if (!ALLOWED_MIME_TYPES.has(mimeType) || !ALLOWED_EXTENSIONS.has(ext)) {
       return NextResponse.json(
         {
           success: false,

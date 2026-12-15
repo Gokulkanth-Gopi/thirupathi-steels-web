@@ -88,7 +88,7 @@ async function runE2E() {
   console.log(`  ✓ Invalid login rejected with error message: ${errorVisible ? 'YES ✅' : 'NO ❌'}`);
 
   // Test valid login
-  await page.fill('input[type="password"]', 'SalemYard@2026!');
+  await page.fill('input[type="password"]', process.env.ADMIN_PASSWORD || 'SalemYard@2026!');
   await page.click('button[type="submit"]');
   await page.waitForNavigation({ waitUntil: 'networkidle' });
   await page.waitForTimeout(600);

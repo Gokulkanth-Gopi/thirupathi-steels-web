@@ -70,7 +70,7 @@ async function runBillsQASuite() {
     },
     body: JSON.stringify({
       username: 'admin',
-      password: 'SalemYard@2026!',
+      password: process.env.ADMIN_PASSWORD || 'SalemYard@2026!',
     }),
   });
 

@@ -191,7 +191,7 @@ function AdminMovementsContent() {
 
         {/* Ledger KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0c4a3b] via-[#093c30] to-[#04281f] text-white shadow-sm flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-accent border-b-4 border-brand text-white shadow-sm flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs font-bold text-emerald-200/90 uppercase tracking-wider">
               <span>Total Audit Records</span>
               <History className="w-4 h-4 text-emerald-300" />

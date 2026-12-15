@@ -66,6 +66,11 @@ export function LiveStockBoard() {
     }
   }
 
+  // The 6-column table hides quantity and status on phones; start on cards there.
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) setViewMode('cards');
+  }, []);
+
   useEffect(() => {
     fetchStockData();
   }, []);
@@ -93,7 +98,7 @@ export function LiveStockBoard() {
       {/* Metrics Banner - Visual Reference Inspired Card Hierarchy */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         {/* Metric 1: Total Physical Inventory (Featured Emerald Card) */}
-        <div className="p-5 md:p-6 rounded-2xl bg-gradient-to-br from-[#0c4a3b] via-[#093c30] to-[#04281f] text-white shadow-sm flex flex-col justify-between relative overflow-hidden group">
+        <div className="p-5 md:p-6 rounded-2xl bg-accent border-b-4 border-brand text-white shadow-sm flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-200/90">
               Total Yard Stock

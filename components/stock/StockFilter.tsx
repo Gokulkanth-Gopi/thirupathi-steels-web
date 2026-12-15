@@ -49,6 +49,7 @@ export function StockFilter({
             type="text"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
+            aria-label="Search stock lots"
             placeholder="Search lot #, brand, diameter, bay location..."
             className="w-full pl-9 pr-4 py-2 bg-neutral border border-steel-200 rounded-lg text-sm text-accent placeholder-steel-400 focus:outline-none focus:border-brand focus:bg-white transition-colors"
           />

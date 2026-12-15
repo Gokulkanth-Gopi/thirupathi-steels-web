@@ -73,7 +73,7 @@ NEXT_PUBLIC_CONTACT_PHONE="+91 90034 61089"
 NEXT_PUBLIC_CONTACT_EMAIL="contact@thirupathisteels.com"
 
 # Session Security Secret
-ADMIN_SESSION_SECRET="your_secure_random_hmac_secret_here"
+ADMIN_SESSION_SECRET="your_secure_random_hmac_secret_here"  # required in production
 ```
 
 ---

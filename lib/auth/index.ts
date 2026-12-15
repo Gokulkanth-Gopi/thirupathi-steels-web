@@ -5,7 +5,18 @@ import { query } from '@/lib/db';
 
 const SESSION_COOKIE_NAME = 'ts_admin_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24; // 24 hours
-const SECRET = process.env.ADMIN_SESSION_SECRET || 'thirupathi_steels_salem_secure_session_secret_2026_key!';
+
+// Read on use, not at import, so `next build` works without the secret.
+function sessionSecret(): string {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('ADMIN_SESSION_SECRET must be set in production');
+  }
+  // Random per dev process; on globalThis so every route bundle shares it.
+  const g = globalThis as { devSessionSecret?: string };
+  return (g.devSessionSecret ??= crypto.randomBytes(32).toString('hex'));
+}
 
 /**
  * PBKDF2 Password Hashing
@@ -46,7 +57,7 @@ export interface SessionPayload {
 
 export function signSessionToken(payload: SessionPayload): string {
   const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = crypto.createHmac('sha256', SECRET).update(data).digest('base64url');
+  const signature = crypto.createHmac('sha256', sessionSecret()).update(data).digest('base64url');
   return `${data}.${signature}`;
 }
 
@@ -55,7 +66,7 @@ export function verifySessionToken(token: string): SessionPayload | null {
     const parts = token.split('.');
     if (parts.length !== 2) return null;
     const [data, signature] = parts;
-    const expectedSig = crypto.createHmac('sha256', SECRET).update(data).digest('base64url');
+    const expectedSig = crypto.createHmac('sha256', sessionSecret()).update(data).digest('base64url');
     if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
       return null;
     }

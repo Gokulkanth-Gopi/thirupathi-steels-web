@@ -16,7 +16,7 @@ export function Section({
   const backgrounds = {
     neutral: 'bg-neutral',
     white: 'bg-white',
-    dark: 'bg-accent text-white',
+    dark: 'bg-accent text-white subtle-grid',
     brand: 'bg-brand text-white',
   };
 

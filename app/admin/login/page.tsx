@@ -61,12 +61,13 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-accent mb-1.5 uppercase tracking-wider">
+            <label htmlFor="login-username" className="block text-xs font-bold text-accent mb-1.5 uppercase tracking-wider">
               Username
             </label>
             <div className="relative">
               <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-steel-400" />
               <input
+                id="login-username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -78,12 +79,13 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-accent mb-1.5 uppercase tracking-wider">
+            <label htmlFor="login-password" className="block text-xs font-bold text-accent mb-1.5 uppercase tracking-wider">
               Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-steel-400" />
               <input
+                id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

@@ -75,57 +75,50 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* 1. Hero Section - Industrial Layout with Official Mascot/Visual */}
-      <section className="relative bg-white border-b border-steel-200 overflow-hidden py-12 md:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section className="relative bg-accent text-white overflow-hidden">
+        <div className="absolute inset-0 subtle-grid pointer-events-none" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-0">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
             {/* Left Column: Core Value Proposition */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold uppercase tracking-wider text-brand">
-                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-                <span>SALEM TMT STEEL STOCKIST • ESTABLISHED {BUSINESS_INFO.establishedYear}</span>
+            <div className="lg:col-span-7 space-y-6 pb-4 lg:pb-16">
+              <div className="eyebrow text-brand-300">
+                Salem TMT steel stockist • Est. {BUSINESS_INFO.establishedYear}
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-accent leading-[1.12]">
-                QUALITY TMT FOR A <span className="text-brand">STRONGER TOMORROW</span>
+              <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[6rem] font-extrabold leading-[0.92]">
+                Quality TMT for a <span className="text-brand-400">stronger</span> tomorrow
               </h1>
 
-              <p className="text-base sm:text-lg text-steel-700 leading-relaxed max-w-2xl">
-                Salem’s dependable stockist for high-tensile TMT steel bars. Supplying certified Fe 550D primary & secondary rebars directly from approved manufacturers with transparent electronic weighbridge verification and live yard stock.
+              <p className="text-base sm:text-lg text-steel-300 leading-relaxed max-w-xl">
+                Salem’s dependable stockist for high-tensile TMT steel bars. Certified Fe 550D primary & secondary rebars directly from approved manufacturers, with electronic weighbridge verification and live yard stock.
               </p>
 
-              {/* Primary & Secondary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button href="/live-stock" variant="primary" size="lg">
                   <span>View Live Stock</span>
-                  <ArrowRight className="w-4 h-4 ml-2" />
+                  <ArrowRight className="w-5 h-5" />
                 </Button>
 
-                <Button href="/products" variant="outline" size="lg">
+                <Button
+                  href="/products"
+                  variant="outline"
+                  size="lg"
+                  className="bg-transparent text-white border-white/60 hover:bg-white/10 hover:text-white hover:border-white"
+                >
                   <span>Explore Products</span>
                 </Button>
 
                 <Button href={BUSINESS_INFO.whatsapp.link} variant="whatsapp" size="lg" className="hidden sm:inline-flex">
-                  <MessageCircle className="w-4 h-4 mr-1.5" />
-                  <span>WhatsApp Enquiry</span>
+                  <MessageCircle className="w-5 h-5" />
+                  <span>WhatsApp</span>
                 </Button>
-              </div>
-
-              {/* Verified Trust Strip */}
-              <div className="pt-6 border-t border-steel-200 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {BUSINESS_INFO.stats.map((stat, idx) => (
-                  <div key={idx} className="space-y-0.5">
-                    <div className="text-xl sm:text-2xl font-extrabold text-accent">{stat.value}</div>
-                    <div className="text-xs font-bold text-steel-700">{stat.label}</div>
-                    <div className="text-[11px] text-steel-500">{stat.desc}</div>
-                  </div>
-                ))}
               </div>
             </div>
 
-            {/* Right Column: Approved Mascot & Stockyard Visual */}
-            <div className="lg:col-span-5">
-              <div className="relative rounded-2xl bg-neutral border border-steel-200 p-3 shadow-card overflow-hidden">
-                <div className="relative h-80 sm:h-96 w-full rounded-xl overflow-hidden bg-white">
+            {/* Right Column: Mascot on a steel plate */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative bg-neutral border-t-8 border-hazard">
+                <div className="relative h-80 sm:h-[26rem] w-full">
                   <Image
                     src="/images/Mascot/Homepage/hero.png"
                     alt="Thirupathi Steels Mascot Quality Guarantee"
@@ -135,30 +128,33 @@ export default async function HomePage() {
                     priority
                   />
                 </div>
-
-                {/* Floating Yard Dispatch Notice */}
-                <div className="mt-3 p-3.5 rounded-xl bg-accent text-white flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                    <div>
-                      <div className="text-xs font-bold text-brand-200 uppercase tracking-wider">
-                        Salem Yard Dispatch Desk
-                      </div>
-                      <div className="text-sm font-bold text-white">
-                        {BUSINESS_INFO.phones[0].display}
-                      </div>
-                    </div>
+                <div className="bg-brand text-white flex items-center justify-between px-4 py-3">
+                  <div>
+                    <div className="font-mono text-[11px] uppercase tracking-widest text-brand-100">Salem yard dispatch desk</div>
+                    <div className="font-display text-2xl font-bold tracking-wide">{BUSINESS_INFO.phones[0].display}</div>
                   </div>
-
                   <Link
                     href="/live-stock"
-                    className="text-xs font-bold bg-brand hover:bg-brand-600 text-white px-3 py-1.5 rounded-lg transition-colors"
+                    className="font-display text-base font-bold uppercase tracking-wider bg-accent hover:bg-accent-light text-white px-3 py-1.5"
                   >
-                    Check Yard Stock →
+                    Check stock →
                   </Link>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Verified stats as a ruled strip */}
+        <div className="relative border-t border-steel-700 bg-accent-dark">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 divide-x divide-steel-700">
+            {BUSINESS_INFO.stats.map((stat, idx) => (
+              <div key={idx} className="px-4 sm:px-6 py-6 first:pl-0">
+                <div className="font-display text-4xl sm:text-5xl font-extrabold text-hazard leading-none">{stat.value}</div>
+                <div className="mt-2 font-mono text-[11px] uppercase tracking-widest text-white">{stat.label}</div>
+                <div className="text-xs text-steel-400 mt-0.5">{stat.desc}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -109,7 +109,7 @@ async function runQaLiveStockSuite() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         username: 'admin',
-        password: 'SalemYard@2026!',
+        password: process.env.ADMIN_PASSWORD || 'SalemYard@2026!',
       }),
     });
     const loginJson = await loginRes.json();

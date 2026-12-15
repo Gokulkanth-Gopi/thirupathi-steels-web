@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +6,8 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+    --font-display: 'Barlow Condensed', Impact, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
     --color-primary: #008C84;
     --color-secondary: #A7B0B7;
@@ -16,8 +17,16 @@
 
   html {
     scroll-behavior: smooth;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* Headlines: condensed, uppercase, tight. Body copy stays in Barlow. */
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.04;
+  }
+  h1 { font-size-adjust: 0.62; }
 
   body {
     background-color: #F5F7F7;
@@ -30,18 +39,25 @@
   }
 
   ::selection {
-    background-color: rgba(12, 67, 51, 0.2);
-    color: #04221a;
+    background-color: #FFB000;
+    color: #12191D;
   }
 
   /* Accessible focus indicators */
   :focus-visible {
-    outline: 2px solid #047857;
+    outline: 3px solid #FFB000;
     outline-offset: 2px;
   }
 
   input, textarea, [contenteditable="true"] {
     caret-color: #0c4a3b;
+  }
+
+  /* iOS Safari zooms the page when a field under 16px is focused */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
   }
 
   .tabular-nums {
@@ -86,45 +102,71 @@
 
 @layer utilities {
   .subtle-grid {
-    background-image: radial-gradient(rgba(38, 50, 56, 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Safety-tape strip: marks the top or bottom edge of key sections */
+  .hazard-bar {
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, #FFB000 0 14px, #12191D 14px 28px);
+  }
+
+  /* Small mono label with a yellow square marker */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    background: #FFB000;
+    flex-shrink: 0;
   }
 
   /* SaaS Dashboard Signature Utilities */
   .saas-card {
     background-color: #ffffff;
-    border: 1px solid rgba(216, 222, 226, 0.7);
-    border-radius: 1.5rem;
-    box-shadow: 0 2px 14px 0 rgba(15, 23, 42, 0.03), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid #D8DEE2;
+    border-radius: 3px;
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
   }
 
   .saas-card:hover {
-    box-shadow: 0 12px 32px 0 rgba(15, 23, 42, 0.07), 0 2px 6px 0 rgba(15, 23, 42, 0.03);
-    transform: translateY(-2px);
+    box-shadow: 4px 4px 0 0 #12191D;
+    transform: translate(-2px, -2px);
   }
 
   .saas-dark-card {
-    background: linear-gradient(145deg, #0c4333 0%, #083427 45%, #04221a 100%);
-    border: 1px solid rgba(16, 185, 129, 0.15);
-    border-radius: 1.5rem;
-    box-shadow: 0 8px 24px -4px rgba(12, 67, 51, 0.35);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background: #12191D;
+    border: 1px solid #263238;
+    border-bottom: 4px solid #008C84;
+    border-radius: 3px;
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
   }
 
   .saas-dark-card:hover {
-    box-shadow: 0 14px 36px -4px rgba(12, 67, 51, 0.45);
-    transform: translateY(-2px);
+    box-shadow: 4px 4px 0 0 #008C84;
+    transform: translate(-2px, -2px);
   }
 
   /* Diagonal Stripe Pattern for Capsule Bar Charts (matching reference) */
   .pattern-stripes-green {
     background: repeating-linear-gradient(
       -45deg,
-      #10b981,
-      #10b981 4px,
-      #059669 4px,
-      #059669 8px
+      #008C84,
+      #008C84 4px,
+      #007A73 4px,
+      #007A73 8px
     );
   }
 
@@ -141,10 +183,10 @@
   .pattern-stripes-emerald {
     background: repeating-linear-gradient(
       -45deg,
-      #047857,
-      #047857 4px,
-      #065f46 4px,
-      #065f46 8px
+      #00655F,
+      #00655F 4px,
+      #00524D 4px,
+      #00524D 8px
     );
   }
 

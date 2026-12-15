@@ -14,27 +14,27 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants = {
-    teal: 'bg-teal-500/10 text-teal-300 border-teal-500/20',
-    emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    amber: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
-    rose: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
-    slate: 'bg-slate-800 text-slate-300 border-slate-700',
-    outline: 'bg-transparent text-slate-300 border-slate-700',
+    teal: 'bg-brand-50 text-brand-800 border-brand-700',
+    emerald: 'bg-emerald-50 text-emerald-900 border-emerald-700',
+    amber: 'bg-amber-50 text-amber-900 border-amber-600',
+    rose: 'bg-rose-50 text-rose-900 border-rose-700',
+    slate: 'bg-steel-800 text-steel-100 border-steel-950',
+    outline: 'bg-transparent text-steel-700 border-steel-500',
   };
 
   const dotColors = {
-    teal: 'bg-teal-400',
-    emerald: 'bg-emerald-400',
-    amber: 'bg-amber-400',
-    rose: 'bg-rose-400',
-    slate: 'bg-slate-400',
-    outline: 'bg-slate-400',
+    teal: 'bg-brand',
+    emerald: 'bg-emerald-600',
+    amber: 'bg-amber-500',
+    rose: 'bg-rose-600',
+    slate: 'bg-steel-400',
+    outline: 'bg-steel-500',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border tracking-wide',
+        'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-xs font-bold border-2 uppercase tracking-wider font-mono',
         variants[variant],
         className
       )}
