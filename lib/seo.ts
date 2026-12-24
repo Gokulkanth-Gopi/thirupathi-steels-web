@@ -1,3 +1,4 @@
+import type { ShopContact } from '@/lib/business';
 import { Metadata } from 'next';
 import { BUSINESS_INFO } from './constants/business';
 
@@ -107,9 +108,9 @@ export function constructMetadata({
       },
     },
     icons: {
-      icon: '/images/logo/Teal T and Steel S Emblem-4.png',
-      shortcut: '/images/logo/Teal T and Steel S Emblem-4.png',
-      apple: '/images/logo/Teal T and Steel S Emblem-4.png',
+      icon: '/images/logo/icon-192.png',
+      shortcut: '/images/logo/icon-192.png',
+      apple: '/images/logo/icon-192.png',
     },
   };
 }
@@ -118,7 +119,7 @@ export function constructMetadata({
  * Verified LocalBusiness Structured Data (Schema.org)
  * Strictly utilizes authoritative business facts for Thirupathi Steels, Salem
  */
-export function getLocalBusinessJsonLd() {
+export function getLocalBusinessJsonLd(contact?: ShopContact) {
   return {
     '@context': 'https://schema.org',
     '@type': ['LocalBusiness', 'WholesaleStore', 'HomeAndConstructionBusiness'],
@@ -128,7 +129,7 @@ export function getLocalBusinessJsonLd() {
     description: BUSINESS_INFO.description,
     slogan: BUSINESS_INFO.tagline,
     url: CANONICAL_BASE_URL,
-    telephone: [BUSINESS_INFO.phones[0].tel, BUSINESS_INFO.phones[1].tel],
+    telephone: (contact ?? BUSINESS_INFO).phones.map((p) => p.tel),
     logo: `${CANONICAL_BASE_URL}/images/logo/Teal%20T%20and%20Steel%20S%20Emblem-4.png`,
     image: `${CANONICAL_BASE_URL}/images/home/steel-yard-hero.jpg`,
     address: {
@@ -141,10 +142,10 @@ export function getLocalBusinessJsonLd() {
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 11.6234,
-      longitude: 78.1460,
+      latitude: BUSINESS_INFO.map.latitude,
+      longitude: BUSINESS_INFO.map.longitude,
     },
-    taxID: BUSINESS_INFO.gstin,
+    taxID: (contact ?? BUSINESS_INFO).gstin,
     foundingDate: '2011',
     areaServed: [
       {

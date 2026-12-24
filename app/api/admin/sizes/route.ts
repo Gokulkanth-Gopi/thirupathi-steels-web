@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getAllDiameters, createDiameter } from '@/lib/db/content';
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching diameter sizes:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to fetch sizes' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -38,14 +39,14 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { diameter_mm, weight_kg_per_meter, primary_use, description, image, standard_grades, key_applications, is_active, display_order } = body;
 
-    if (!diameter_mm || isNaN(Number(diameter_mm))) {
+    if (!(Number(diameter_mm) > 0)) {
       return NextResponse.json(
         { success: false, error: 'Valid diameter (mm) is required' },
         { status: 400 }
       );
     }
 
-    if (!weight_kg_per_meter || isNaN(Number(weight_kg_per_meter))) {
+    if (!(Number(weight_kg_per_meter) > 0)) {
       return NextResponse.json(
         { success: false, error: 'Valid nominal weight (kg/m) is required' },
         { status: 400 }
@@ -67,9 +68,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, data: newSize });
   } catch (error: any) {
     console.error('Error creating diameter size:', error);
+    if (error?.code === '23505' || error?.message?.includes('duplicate key')) {
+      return NextResponse.json({ success: false, error: 'This size already exists.' }, { status: 409 });
+    }
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to create size' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

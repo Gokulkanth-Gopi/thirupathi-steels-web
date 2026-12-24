@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, verifyMutationOrigin } from '@/lib/auth';
 import { getAdminBills, createInwardBillWithStockMovement } from '@/lib/db/bills';
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching admin bills:', err);
     return NextResponse.json(
       { success: false, error: 'Failed to retrieve bills' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }
@@ -119,7 +120,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       { success: false, error: err.message || 'Failed to create inward bill' },
-      { status: isClientError ? 400 : 500 }
+      { status: isClientError ? 400 : errorStatus(err) }
     );
   }
 }

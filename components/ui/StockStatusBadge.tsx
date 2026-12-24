@@ -15,41 +15,41 @@ export function StockStatusBadge({
 }: StockStatusBadgeProps) {
   const configs = {
     in_stock: {
-      label: 'IN STOCK',
-      container: 'bg-emerald-50 text-emerald-900 border-emerald-700 font-bold',
+      label: 'In stock',
+      container: 'bg-emerald-50 text-emerald-900',
       dot: 'bg-emerald-600',
     },
     low_stock: {
-      label: 'LOW STOCK',
-      container: 'bg-amber-50 text-amber-900 border-amber-600 font-bold',
+      label: 'Low stock',
+      container: 'bg-amber-50 text-amber-900',
       dot: 'bg-amber-600',
     },
     out_of_stock: {
-      label: 'OUT OF STOCK',
-      container: 'bg-rose-50 text-rose-900 border-rose-700 font-bold',
+      label: 'Out of stock',
+      container: 'bg-rose-50 text-rose-900',
       dot: 'bg-rose-600',
     },
     incoming: {
-      label: 'INCOMING',
-      container: 'bg-sky-50 text-sky-900 border-sky-700 font-bold',
+      label: 'Incoming',
+      container: 'bg-sky-50 text-sky-900',
       dot: 'bg-sky-600',
     },
   };
 
   const current = configs[status] || configs.out_of_stock;
-  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs';
+  const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs';
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm border-2 tracking-wider uppercase font-mono',
+        'inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap',
         current.container,
         sizeClasses,
         className
       )}
       {...props}
     >
-      <span className={cn('w-2 h-2 rounded-none flex-shrink-0', current.dot)} />
+      <span className={cn('w-2 h-2 rounded-full flex-shrink-0', current.dot)} />
       <span>{current.label}</span>
     </span>
   );

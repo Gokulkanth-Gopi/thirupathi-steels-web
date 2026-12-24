@@ -158,17 +158,17 @@ export function AdminDocumentUploadModal({
         {/* Header */}
         <div className="bg-steel-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white">
+            <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white">
               <UploadCloud className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-base font-bold tracking-tight">Upload Supporting Document</h2>
-              <p className="text-xs text-steel-400">Attached to Bill #{billNumber}</p>
+              <p className="text-xs text-steel-500">Attached to Bill #{billNumber}</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-steel-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            className="text-steel-500 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -207,14 +207,14 @@ export function AdminDocumentUploadModal({
                       name="documentType"
                       checked={isSelected}
                       onChange={() => setDocumentType(opt.id)}
-                      className="mt-0.5 text-brand focus:ring-brand"
+                      className="mt-0.5 text-brand-600 focus:ring-brand"
                     />
                     <div className="flex-1">
                       <div className="font-bold text-accent flex items-center gap-1.5">
-                        <Icon className="w-3.5 h-3.5 text-brand" />
+                        <Icon className="w-3.5 h-3.5 text-brand-600" />
                         <span>{opt.label}</span>
                       </div>
-                      <p className="text-[11px] text-steel-500 mt-0.5">{opt.desc}</p>
+                      <p className="text-xs text-steel-500 mt-0.5">{opt.desc}</p>
                     </div>
                   </label>
                 );
@@ -258,20 +258,20 @@ export function AdminDocumentUploadModal({
                   <p className="text-xs font-bold text-accent truncate max-w-xs mx-auto">
                     {selectedFile.name}
                   </p>
-                  <p className="text-[11px] text-steel-500 font-mono">
+                  <p className="text-xs text-steel-500 font-mono">
                     {(selectedFile.size / 1024).toFixed(1)} KB
                   </p>
-                  <p className="text-[10px] text-brand font-semibold hover:underline">
+                  <p className="text-xs text-brand-600 font-semibold hover:underline">
                     Click or drag another file to replace
                   </p>
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <UploadCloud className="w-8 h-8 text-steel-400 mx-auto" />
+                  <UploadCloud className="w-8 h-8 text-steel-500 mx-auto" />
                   <p className="text-xs font-bold text-steel-700">
                     Click to browse or drag file here
                   </p>
-                  <p className="text-[11px] text-steel-500">
+                  <p className="text-xs text-steel-500">
                     PDF, JPEG, PNG, or WebP up to 10 MB
                   </p>
                 </div>
@@ -280,7 +280,7 @@ export function AdminDocumentUploadModal({
           </div>
 
           {/* Confidential Notice */}
-          <p className="text-[11px] text-steel-500 italic bg-amber-50/60 border border-amber-200/60 rounded-lg p-2.5 flex items-start gap-1.5">
+          <p className="text-xs text-steel-500 italic bg-amber-50/60 border border-amber-200/60 rounded-lg p-2.5 flex items-start gap-1.5">
             <Lock className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
             <span>All uploads are securely processed, sanitized (EXIF metadata stripped), and kept in private storage. They will never be accessible via public search engines or unauthenticated visitors.</span>
           </p>

@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
       <div className="max-w-md w-full bg-white rounded-2xl border border-steel-200 shadow-xl p-8 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex w-12 h-12 rounded-xl bg-brand text-white items-center justify-center font-extrabold text-xl shadow-md mx-auto">
+          <div className="inline-flex w-12 h-12 rounded-xl bg-brand-600 text-white items-center justify-center font-extrabold text-xl shadow-md mx-auto">
             TS
           </div>
           <h1 className="text-xl font-extrabold text-accent">Thirupathi Steels Yard Admin</h1>
@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
               Username
             </label>
             <div className="relative">
-              <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-steel-400" />
+              <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-steel-500" />
               <input
                 id="login-username"
                 type="text"
@@ -83,7 +83,7 @@ export default function AdminLoginPage() {
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-steel-400" />
+              <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-steel-500" />
               <input
                 id="login-password"
                 type="password"
@@ -112,8 +112,8 @@ export default function AdminLoginPage() {
           </Button>
         </form>
 
-        <div className="pt-4 border-t border-steel-100 flex items-center justify-center gap-1.5 text-[11px] text-steel-500">
-          <ShieldCheck className="w-3.5 h-3.5 text-brand" />
+        <div className="pt-4 border-t border-steel-100 flex items-center justify-center gap-1.5 text-xs text-steel-500">
+          <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
           <span>Server-side HMAC-SHA256 authenticated session</span>
         </div>
       </div>

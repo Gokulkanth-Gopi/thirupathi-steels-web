@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getYardBaysData, createYardBay } from '@/lib/db/stock';
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching yard bays data:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to retrieve yard bays' },
-      { status: 500, headers: NO_CACHE_HEADERS }
+      { status: errorStatus(error), headers: NO_CACHE_HEADERS }
     );
   }
 }
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to create yard bay' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -39,7 +39,7 @@ export default function GlobalAppError({
           <button
             type="button"
             onClick={() => reset()}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand/90 text-white flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-brand/20"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand/90 text-white flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-brand/20"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Try Again</span>

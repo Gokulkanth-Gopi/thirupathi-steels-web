@@ -34,6 +34,7 @@ export const MOVEMENT_TYPES = [
  */
 const kgQuantitySchema = z
   .number()
+  .max(10_000_000, 'Quantity cannot exceed 10,000 MT')
   .refine((val) => Number.isFinite(val), 'Quantity must be a finite number')
   .refine(
     (val) => {

@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, verifyMutationOrigin } from '@/lib/auth';
 import { getAdminBillById, attachDocumentToBill } from '@/lib/db/bills';
@@ -38,7 +39,7 @@ export async function GET(
     console.error('Error fetching bill documents:', err);
     return NextResponse.json(
       { success: false, error: 'Failed to retrieve documents' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }

@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getYardBayById, updateYardBay, deleteYardBay } from '@/lib/db/stock';
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     console.error('Error retrieving yard bay:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to retrieve yard bay' },
-      { status: 500, headers: NO_CACHE_HEADERS }
+      { status: errorStatus(error), headers: NO_CACHE_HEADERS }
     );
   }
 }
@@ -144,7 +145,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     }
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to update yard bay' },
-      { status: 500, headers: NO_CACHE_HEADERS }
+      { status: errorStatus(error), headers: NO_CACHE_HEADERS }
     );
   }
 }
@@ -167,7 +168,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     console.error('Error deleting yard bay:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to delete yard bay' },
-      { status: 400, headers: NO_CACHE_HEADERS }
+      { status: errorStatus(error, 400), headers: NO_CACHE_HEADERS }
     );
   }
 }

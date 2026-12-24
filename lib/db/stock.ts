@@ -8,18 +8,19 @@ import {
   LiveStockWithDetails,
 } from '@/db/schema';
 import crypto from 'crypto';
+import { getYardSettings } from './settings';
 
 /**
  * Authoritative Stock Status Thresholds in Kilograms
  *   - out_of_stock: quantity <= 0 kg
- *   - low_stock:    0 < quantity <= 1,500 kg
- *   - in_stock:     quantity > 1,500 kg
+ *   - low_stock:    0 < quantity <= low stock limit (Admin > Settings, 1,500 kg unless changed)
+ *   - in_stock:     quantity > low stock limit
  */
-export function calculateStockStatus(quantityKg: number): StockStatus {
+export function calculateStockStatus(quantityKg: number, lowStockKg = 1500): StockStatus {
   if (typeof quantityKg !== 'number' || isNaN(quantityKg) || quantityKg <= 0) {
     return 'out_of_stock';
   }
-  if (quantityKg <= 1500) {
+  if (quantityKg <= lowStockKg) {
     return 'low_stock';
   }
   return 'in_stock';
@@ -202,6 +203,7 @@ export async function createStockLotWithMovement(
   },
   actor: { name: string; id?: string }
 ): Promise<StockLot> {
+  const { low_stock_threshold_kg: lowStockKg } = await getYardSettings();
   return withTransaction(async ({ query: txQuery, execute: txExec }) => {
     // 1. Idempotency Check
     if (input.idempotencyKey) {
@@ -240,7 +242,7 @@ export async function createStockLotWithMovement(
     const randomHex = crypto.randomBytes(2).toString('hex').toUpperCase();
     const lotNumber = `TS-${timestampStr}-${input.diameterMm}MM-${randomHex}`;
 
-    const status = calculateStockStatus(input.quantityKg);
+    const status = calculateStockStatus(input.quantityKg, lowStockKg);
     const now = new Date().toISOString();
 
     // 4. Insert into stock_lots
@@ -307,6 +309,7 @@ export async function adjustStockLotWithLock(
   },
   actor: { name: string; id?: string }
 ): Promise<StockLot> {
+  const { low_stock_threshold_kg: lowStockKg } = await getYardSettings();
   return withTransaction(async ({ query: txQuery, execute: txExec }) => {
     // 1. Idempotency Check
     if (input.idempotencyKey) {
@@ -357,7 +360,7 @@ export async function adjustStockLotWithLock(
       );
     }
 
-    const newStatus = calculateStockStatus(newQuantity);
+    const newStatus = calculateStockStatus(newQuantity, lowStockKg);
     const now = new Date().toISOString();
 
     // 3. Update stock_lots

@@ -101,12 +101,12 @@ export function AdminAdjustmentModal({
       <div className="bg-white border border-steel-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between pb-3 border-b border-steel-100">
           <div className="flex items-center gap-2">
-            <Scale className="w-5 h-5 text-brand" />
+            <Scale className="w-5 h-5 text-brand-600" />
             <h3 className="font-bold text-accent text-base">Adjust Yard Stock Lot</h3>
           </div>
           <button
             onClick={onClose}
-            className="text-steel-400 hover:text-accent p-1.5 rounded-lg hover:bg-steel-100 cursor-pointer"
+            className="text-steel-500 hover:text-accent p-1.5 rounded-lg hover:bg-steel-100 cursor-pointer"
             aria-label="Close adjustment modal"
           >
             <X className="w-4 h-4" />
@@ -123,7 +123,7 @@ export function AdminAdjustmentModal({
           </div>
           <div className="text-right">
             <div className="text-steel-500 font-medium">Current Balance</div>
-            <div className="font-mono font-extrabold text-brand text-sm">
+            <div className="font-mono font-extrabold text-brand-600 text-sm">
               {currentQty.toLocaleString()} kg ({ (currentQty / 1000).toFixed(3) } MT)
             </div>
           </div>
@@ -210,8 +210,8 @@ export function AdminAdjustmentModal({
             <span className="font-medium">Projected Balance:</span>
             <div className="flex items-center gap-2">
               <span className="font-mono text-steel-500 line-through">{currentQty.toLocaleString()} kg</span>
-              <ArrowRight className="w-3.5 h-3.5 text-steel-400" />
-              <span className={`font-mono font-bold text-sm ${isNegative ? 'text-rose-700' : 'text-brand'}`}>
+              <ArrowRight className="w-3.5 h-3.5 text-steel-500" />
+              <span className={`font-mono font-bold text-sm ${isNegative ? 'text-rose-700' : 'text-brand-600'}`}>
                 {projectedQty.toLocaleString()} kg ({ (projectedQty / 1000).toFixed(3) } MT)
               </span>
             </div>

@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextResponse } from 'next/server';
 import { getYardBaysData } from '@/lib/db/stock';
 
@@ -26,7 +27,7 @@ export async function GET() {
     console.error('Error fetching yard bays data:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to retrieve yard bays' },
-      { status: 500, headers: NO_CACHE_HEADERS }
+      { status: errorStatus(error), headers: NO_CACHE_HEADERS }
     );
   }
 }

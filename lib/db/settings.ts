@@ -85,6 +85,17 @@ export async function updateYardSettings(
     );
   }
 
+  // lots carry their status, so a new limit has to be applied to the stock already in the yard
+  if (updates.low_stock_threshold_kg !== undefined) {
+    await execute(
+      `UPDATE stock_lots SET stock_status = CASE
+         WHEN quantity_kg <= 0 THEN 'out_of_stock'
+         WHEN quantity_kg <= ? THEN 'low_stock'
+         ELSE 'in_stock' END`,
+      [updates.low_stock_threshold_kg]
+    );
+  }
+
   return await getYardSettings();
 }
 

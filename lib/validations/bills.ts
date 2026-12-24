@@ -32,7 +32,11 @@ export const createInwardBillSchema = z.object({
     .max(100, 'Bill number exceeds 100 characters'),
   billDate: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Bill date must be in YYYY-MM-DD format'),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Bill date must be in YYYY-MM-DD format')
+    .refine((d) => {
+      const t = new Date(d);
+      return !isNaN(t.getTime()) && t.toISOString().startsWith(d); // rejects 31 February
+    }, 'This date does not exist'),
   supplier: z
     .string()
     .trim()
@@ -52,6 +56,7 @@ export const createInwardBillSchema = z.object({
   quantityKg: z
     .number()
     .positive('Quantity must be greater than zero')
+    .max(10_000_000, 'Quantity cannot exceed 10,000 MT')
     .refine((val) => {
       const parts = val.toString().split('.');
       return parts.length < 2 || parts[1].length <= 3;
@@ -59,6 +64,7 @@ export const createInwardBillSchema = z.object({
   ratePerKg: z
     .number()
     .positive('Rate per kg must be greater than zero')
+    .max(10_000, 'Rate per kg cannot exceed ₹10,000')
     .refine((val) => {
       const parts = val.toString().split('.');
       return parts.length < 2 || parts[1].length <= 2;

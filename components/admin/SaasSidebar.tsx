@@ -29,9 +29,9 @@ interface SaasSidebarProps {
 }
 
 export function SaasSidebar({
-  lotsCount = 0,
-  billsCount = 0,
-  movementsCount = 0,
+  lotsCount,
+  billsCount,
+  movementsCount,
   baysCount,
   onCloseMobile,
 }: SaasSidebarProps) {
@@ -151,7 +151,7 @@ export function SaasSidebar({
               <span>Thirupathi</span>
               <span className="text-emerald-700 font-black">Steels</span>
             </div>
-            <div className="text-[10px] font-semibold text-steel-500 uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
+            <div className="text-xs font-semibold text-steel-500 uppercase tracking-widest mt-1.5 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Salem Yard Portal</span>
             </div>
@@ -160,7 +160,7 @@ export function SaasSidebar({
 
         {/* OPERATIONS Group */}
         <div className="space-y-1 mb-6">
-          <div className="text-[10px] font-bold text-steel-400 uppercase tracking-wider px-3 mb-2 font-mono">
+          <div className="text-xs font-bold text-steel-500 uppercase tracking-wider px-3 mb-2 font-mono">
             Yard Operations
           </div>
 
@@ -183,14 +183,14 @@ export function SaasSidebar({
                 <div className="flex items-center gap-3">
                   <Icon
                     className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                      item.active ? 'text-[#0c4a3b]' : 'text-steel-400 group-hover:text-steel-700'
+                      item.active ? 'text-[#0c4a3b]' : 'text-steel-500 group-hover:text-steel-700'
                     }`}
                   />
                   <span>{item.title}</span>
                 </div>
                 {item.badge && (
                   <span
-                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${item.badgeColor}`}
+                    className={`text-xs font-mono px-2 py-0.5 rounded-full font-bold ${item.badgeColor}`}
                   >
                     {item.badge}
                   </span>
@@ -202,7 +202,7 @@ export function SaasSidebar({
 
         {/* CATALOG & PUBLIC CONTENT Group */}
         <div className="space-y-1 mb-6">
-          <div className="text-[10px] font-bold text-steel-400 uppercase tracking-wider px-3 mb-2 font-mono">
+          <div className="text-xs font-bold text-steel-500 uppercase tracking-wider px-3 mb-2 font-mono">
             Catalog & Public Content
           </div>
 
@@ -225,14 +225,14 @@ export function SaasSidebar({
                 <div className="flex items-center gap-3">
                   <Icon
                     className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                      item.active ? 'text-[#0c4a3b]' : 'text-steel-400 group-hover:text-steel-700'
+                      item.active ? 'text-[#0c4a3b]' : 'text-steel-500 group-hover:text-steel-700'
                     }`}
                   />
                   <span>{item.title}</span>
                 </div>
                 {item.badge && (
                   <span
-                    className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${item.badgeColor}`}
+                    className={`text-xs font-mono px-2 py-0.5 rounded-full font-bold ${item.badgeColor}`}
                   >
                     {item.badge}
                   </span>
@@ -244,7 +244,7 @@ export function SaasSidebar({
 
         {/* SYSTEM & GENERAL Group */}
         <div className="space-y-1">
-          <div className="text-[10px] font-bold text-steel-400 uppercase tracking-wider px-3 mb-2 font-mono">
+          <div className="text-xs font-bold text-steel-500 uppercase tracking-wider px-3 mb-2 font-mono">
             Management & System
           </div>
 
@@ -263,7 +263,7 @@ export function SaasSidebar({
             <div className="flex items-center gap-3">
               <Settings
                 className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                  isSettings ? 'text-[#0c4a3b]' : 'text-steel-400 group-hover:text-steel-700'
+                  isSettings ? 'text-[#0c4a3b]' : 'text-steel-500 group-hover:text-steel-700'
                 }`}
               />
               <span>Yard & System Settings</span>
@@ -277,10 +277,10 @@ export function SaasSidebar({
             className="group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-steel-600 hover:text-steel-900 hover:bg-steel-50/80 transition-all cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <ExternalLink className="w-4 h-4 text-steel-400 transition-transform group-hover:scale-110" />
+              <ExternalLink className="w-4 h-4 text-steel-500 transition-transform group-hover:scale-110" />
               <span>Public Stock Terminal</span>
             </div>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 uppercase">
+            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 uppercase">
               Live ↗
             </span>
           </Link>
@@ -305,7 +305,7 @@ export function SaasSidebar({
             <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
               <Scale className="w-4 h-4" />
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               ONLINE
             </span>
@@ -313,7 +313,7 @@ export function SaasSidebar({
 
           <div>
             <h4 className="font-bold text-xs text-white">Weighbridge Gate 1</h4>
-            <p className="text-[10px] text-emerald-200/80 leading-relaxed mt-0.5">
+            <p className="text-xs text-emerald-200/80 leading-relaxed mt-0.5">
               PostgreSQL 18 database connected. Gross & Tare balance synced.
             </p>
           </div>
@@ -321,7 +321,7 @@ export function SaasSidebar({
           <div className="pt-1">
             <Link
               href="/admin/settings"
-              className="w-full py-1.5 px-3 bg-[#10b981] hover:bg-[#059669] text-white text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer text-center"
+              className="w-full py-1.5 px-3 bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer text-center"
             >
               <Database className="w-3.5 h-3.5" />
               <span>System Status</span>

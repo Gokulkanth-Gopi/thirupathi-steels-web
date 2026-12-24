@@ -84,6 +84,9 @@ export function verifySessionToken(token: string): SessionPayload | null {
  * Extract authenticated user from request cookie or Authorization header
  */
 export async function getAuthenticatedUser(request: NextRequest): Promise<AdminUser | null> {
+  // A session cookie sent along by another website must not be able to change anything.
+  if (!['GET', 'HEAD'].includes(request.method) && !verifyMutationOrigin(request)) return null;
+
   // 1. Check HTTP-only cookie
   let token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
 

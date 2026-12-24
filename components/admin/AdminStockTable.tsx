@@ -211,7 +211,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-steel-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-steel-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -237,6 +237,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
             <div className="flex items-center gap-1.5 bg-steel-50 border border-steel-200 rounded-xl px-2.5 py-1.5 text-xs">
               <ArrowUpDown className="w-3.5 h-3.5 text-steel-500" />
               <select
+                aria-label="Sort lots"
                 value={sortBy}
                 onChange={(e: any) => setSortBy(e.target.value)}
                 className="bg-transparent text-xs font-semibold text-steel-700 outline-none cursor-pointer"
@@ -252,13 +253,14 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
 
         {/* Filter Chips Bar */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-steel-100 text-xs">
-          <div className="flex items-center gap-1 text-steel-400 font-semibold text-[11px] mr-1">
+          <div className="flex items-center gap-1 text-steel-500 font-semibold text-xs mr-1">
             <Filter className="w-3.5 h-3.5" />
             <span>Filters:</span>
           </div>
 
           {/* Brand Filter */}
           <select
+            aria-label="Filter by brand"
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
             className="bg-steel-50 border border-steel-200 rounded-lg px-2.5 py-1 text-xs text-steel-700 font-medium outline-none focus:border-emerald-600 cursor-pointer"
@@ -273,6 +275,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
 
           {/* Diameter Filter */}
           <select
+            aria-label="Filter by size"
             value={diameterFilter}
             onChange={(e) => setDiameterFilter(e.target.value)}
             className="bg-steel-50 border border-steel-200 rounded-lg px-2.5 py-1 text-xs text-steel-700 font-medium outline-none focus:border-emerald-600 cursor-pointer"
@@ -287,19 +290,21 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
 
           {/* Status Filter */}
           <select
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="bg-steel-50 border border-steel-200 rounded-lg px-2.5 py-1 text-xs text-steel-700 font-medium outline-none focus:border-emerald-600 cursor-pointer"
           >
             <option value="all">All Statuses</option>
-            <option value="in_stock">In Stock (&gt; 1,500 kg)</option>
-            <option value="low_stock">Low Stock (&le; 1,500 kg)</option>
+            <option value="in_stock">In Stock</option>
+            <option value="low_stock">Low Stock</option>
             <option value="out_of_stock">Out of Stock (0 kg)</option>
           </select>
 
           {/* Bay Filter */}
           {bays.length > 0 && (
             <select
+              aria-label="Filter by bay"
               value={bayFilter}
               onChange={(e) => setBayFilter(e.target.value)}
               className="bg-steel-50 border border-steel-200 rounded-lg px-2.5 py-1 text-xs text-steel-700 font-medium outline-none focus:border-emerald-600 cursor-pointer"
@@ -322,7 +327,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
                 setBayFilter('all');
                 setSearch('');
               }}
-              className="text-[11px] text-emerald-800 hover:underline font-bold px-2 py-1 ml-auto cursor-pointer"
+              className="text-xs text-emerald-800 hover:underline font-bold px-2 py-1 ml-auto cursor-pointer"
             >
               Reset Filters
             </button>
@@ -347,7 +352,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
       <div className="rounded-2xl border border-steel-200/90 bg-white overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-steel-700">
-            <thead className="bg-[#f8fafc] text-[11px] font-bold uppercase tracking-wider text-steel-600 border-b border-steel-200 font-mono">
+            <thead className="bg-[#f8fafc] text-xs font-bold uppercase tracking-wider text-steel-600 border-b border-steel-200 font-mono">
               <tr>
                 <th scope="col" className="px-5 py-3.5">Rebar Lot #</th>
                 <th scope="col" className="px-5 py-3.5">Brand & Grade</th>
@@ -360,7 +365,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
             <tbody className="divide-y divide-steel-200/80">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-steel-400">
+                  <td colSpan={6} className="py-12 text-center text-steel-500">
                     No matching rebar stock lots found in Salem Yard inventory.
                   </td>
                 </tr>
@@ -376,12 +381,12 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
                         <div className="font-mono font-bold text-slate-900 text-sm">
                           {lot.lot_number}
                         </div>
-                        <div className="text-[11px] text-steel-500 flex items-center gap-2 mt-0.5">
+                        <div className="text-xs text-steel-500 flex items-center gap-2 mt-0.5">
                           <span className="font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/60">
                             {lot.diameter_mm} mm Rebar
                           </span>
                           {lot.mfg_batch_no && (
-                            <span className="flex items-center gap-1 font-mono text-steel-400">
+                            <span className="flex items-center gap-1 font-mono text-steel-500">
                               <Hash className="w-3 h-3" />
                               {lot.mfg_batch_no}
                             </span>
@@ -392,7 +397,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
                       {/* Brand & Grade */}
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         <div className="font-bold text-slate-900 text-xs">{lot.brand_name}</div>
-                        <div className="text-[11px] font-mono text-steel-500">{lot.grade}</div>
+                        <div className="text-xs font-mono text-steel-500">{lot.grade}</div>
                       </td>
 
                       {/* Bay / Location */}
@@ -401,10 +406,10 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
                           href={`/admin/bays`}
                           className="flex items-center gap-1 text-slate-800 font-bold hover:text-emerald-800 hover:underline"
                         >
-                          <MapPin className="w-3.5 h-3.5 text-steel-400" />
+                          <MapPin className="w-3.5 h-3.5 text-steel-500" />
                           <span>{lot.bay_number || 'Salem Yard Floor'}</span>
                         </Link>
-                        <div className="text-[10px] text-steel-400">{lot.location}</div>
+                        <div className="text-xs text-steel-500">{lot.location}</div>
                       </td>
 
                       {/* Weight in kg & MT */}
@@ -522,6 +527,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
                   Assign to Database Yard Bay *
                 </label>
                 <select
+                  aria-label="Move to bay"
                   value={targetBay}
                   onChange={(e) => setTargetBay(e.target.value)}
                   className="w-full px-3 py-2 text-xs rounded-xl border border-steel-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white cursor-pointer"
@@ -533,7 +539,7 @@ export function AdminStockTable({ lots, initialSearch = '', onRefresh }: AdminSt
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-steel-500 mt-1">
+                <p className="text-xs text-steel-500 mt-1">
                   Selecting a bay updates the lot in PostgreSQL and recalculates bay occupancy on the Salem Bay Map.
                 </p>
               </div>

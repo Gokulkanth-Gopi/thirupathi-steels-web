@@ -57,7 +57,8 @@ function AdminMovementsContent() {
   async function loadMovements() {
     try {
       setLoading(true);
-      const params = new URLSearchParams();
+      // shortcut: totals and the CSV are worked out from the loaded rows; add paging when a yard passes 5000 movements
+      const params = new URLSearchParams({ limit: '5000' });
       if (search.trim()) params.set('search', search.trim());
       if (movementType !== 'all') params.set('type', movementType);
 
@@ -154,7 +155,7 @@ function AdminMovementsContent() {
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 PostgreSQL Immutable Ledger
               </span>
             </div>
@@ -201,7 +202,7 @@ function AdminMovementsContent() {
                 {totalCount} <span className="text-base font-sans text-emerald-300">Events</span>
               </div>
             </div>
-            <div className="text-[11px] text-emerald-200">
+            <div className="text-xs text-emerald-200">
               Zero deletions • Append-only database
             </div>
           </div>
@@ -216,7 +217,7 @@ function AdminMovementsContent() {
                 {(totalInwardKg / 1000).toFixed(2)} <span className="text-base font-sans text-steel-500">MT</span>
               </div>
             </div>
-            <div className="text-[11px] text-steel-500">
+            <div className="text-xs text-steel-500">
               {totalInwardKg.toLocaleString()} kg verified on gate scale
             </div>
           </div>
@@ -231,7 +232,7 @@ function AdminMovementsContent() {
                 {(totalOutwardKg / 1000).toFixed(2)} <span className="text-base font-sans text-steel-500">MT</span>
               </div>
             </div>
-            <div className="text-[11px] text-steel-500">
+            <div className="text-xs text-steel-500">
               {totalOutwardKg.toLocaleString()} kg client dispatches
             </div>
           </div>
@@ -247,7 +248,7 @@ function AdminMovementsContent() {
                 <span>100% Reconciled</span>
               </div>
             </div>
-            <div className="text-[11px] text-steel-500">
+            <div className="text-xs text-steel-500">
               PostgreSQL Foreign Key Verified
             </div>
           </div>
@@ -256,7 +257,7 @@ function AdminMovementsContent() {
         {/* Search & Filter Bar */}
         <div className="p-4 rounded-2xl bg-white border border-steel-200/90 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-steel-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-steel-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -267,8 +268,9 @@ function AdminMovementsContent() {
           </form>
 
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-steel-400" />
+            <Filter className="w-4 h-4 text-steel-500" />
             <select
+              aria-label="Filter by movement type"
               value={movementType}
               onChange={(e) => setMovementType(e.target.value)}
               className="bg-steel-50 border border-steel-200 rounded-xl px-3 py-2 text-xs font-semibold text-steel-700 outline-none focus:border-emerald-600 cursor-pointer"
@@ -287,7 +289,7 @@ function AdminMovementsContent() {
         <div className="rounded-2xl border border-steel-200/90 bg-white overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-steel-700">
-              <thead className="bg-[#f8fafc] text-[11px] font-bold uppercase tracking-wider text-steel-600 border-b border-steel-200 font-mono">
+              <thead className="bg-[#f8fafc] text-xs font-bold uppercase tracking-wider text-steel-600 border-b border-steel-200 font-mono">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">Timestamp</th>
                   <th scope="col" className="px-5 py-3.5">Rebar Lot #</th>
@@ -301,7 +303,7 @@ function AdminMovementsContent() {
               <tbody className="divide-y divide-steel-200/80">
                 {movements.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-steel-400">
+                    <td colSpan={7} className="py-12 text-center text-steel-500">
                       No stock movement audit records found matching your filters.
                     </td>
                   </tr>
@@ -341,7 +343,7 @@ function AdminMovementsContent() {
                               year: 'numeric',
                             })}
                           </div>
-                          <div className="text-[10px] text-steel-400 font-mono">
+                          <div className="text-xs text-steel-500 font-mono">
                             {new Date(m.created_at).toLocaleTimeString('en-GB', {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -358,7 +360,7 @@ function AdminMovementsContent() {
                           >
                             {m.lot_number}
                           </Link>
-                          <div className="text-[10px] text-steel-500 flex items-center gap-1.5 mt-0.5">
+                          <div className="text-xs text-steel-500 flex items-center gap-1.5 mt-0.5">
                             <span className="font-semibold text-slate-800">{m.brand_name}</span>
                             <span>•</span>
                             <span>{m.diameter_mm}mm {m.grade}</span>
@@ -368,7 +370,7 @@ function AdminMovementsContent() {
                         {/* Movement Type */}
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${typeBadge}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${typeBadge}`}
                           >
                             {isInward && <ArrowUpRight className="w-3 h-3 text-emerald-600" />}
                             {!isInward && !isZero && <ArrowDownRight className="w-3 h-3 text-blue-600" />}
@@ -390,7 +392,7 @@ function AdminMovementsContent() {
                             {isInward ? '+' : ''}
                             {Number(m.quantity_delta_kg).toLocaleString()} kg
                           </div>
-                          <div className="text-[10px] font-mono font-semibold text-steel-500">
+                          <div className="text-xs font-mono font-semibold text-steel-500">
                             ({isInward ? '+' : ''}
                             {(Number(m.quantity_delta_kg) / 1000).toFixed(3)} MT)
                           </div>
@@ -398,8 +400,8 @@ function AdminMovementsContent() {
 
                         {/* Balance Transition */}
                         <td className="px-5 py-3.5 whitespace-nowrap font-mono">
-                          <div className="flex items-center gap-1 text-[11px]">
-                            <span className="text-steel-400">
+                          <div className="flex items-center gap-1 text-xs">
+                            <span className="text-steel-500">
                               {(Number(m.previous_quantity_kg) / 1000).toFixed(1)} MT
                             </span>
                             <span className="text-steel-300">→</span>
@@ -407,7 +409,7 @@ function AdminMovementsContent() {
                               {(Number(m.new_quantity_kg) / 1000).toFixed(1)} MT
                             </span>
                           </div>
-                          <div className="text-[10px] text-steel-400">
+                          <div className="text-xs text-steel-500">
                             {Number(m.new_quantity_kg).toLocaleString()} kg balance
                           </div>
                         </td>
@@ -418,8 +420,8 @@ function AdminMovementsContent() {
                             {m.reason}
                           </div>
                           {m.reference_no && (
-                            <div className="text-[10px] text-steel-500 font-mono flex items-center gap-1 mt-0.5">
-                              <Hash className="w-3 h-3 text-steel-400" />
+                            <div className="text-xs text-steel-500 font-mono flex items-center gap-1 mt-0.5">
+                              <Hash className="w-3 h-3 text-steel-500" />
                               <span>{m.reference_no}</span>
                             </div>
                           )}
@@ -428,10 +430,10 @@ function AdminMovementsContent() {
                         {/* Operator */}
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <div className="flex items-center gap-1.5 text-steel-700 font-semibold">
-                            <User className="w-3.5 h-3.5 text-steel-400" />
+                            <User className="w-3.5 h-3.5 text-steel-500" />
                             <span>{m.performed_by}</span>
                           </div>
-                          <div className="text-[10px] text-steel-400 font-mono">
+                          <div className="text-xs text-steel-500 font-mono">
                             {m.bay_number || 'Salem Yard'}
                           </div>
                         </td>
@@ -454,7 +456,7 @@ export default function AdminMovementsPage() {
       fallback={
         <div className="min-h-screen bg-steel-50 flex items-center justify-center p-4">
           <div className="text-center space-y-2">
-            <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+            <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
             <p className="text-sm font-semibold text-accent">Loading Audit Movement Trail...</p>
           </div>
         </div>

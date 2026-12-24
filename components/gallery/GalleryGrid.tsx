@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 export interface GalleryItem {
   id: string;
@@ -9,52 +10,41 @@ export interface GalleryItem {
   description: string;
 }
 
-export interface GalleryGridProps {
-  items: GalleryItem[];
-}
-
-export function GalleryGrid({ items }: GalleryGridProps) {
+export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   if (!items || items.length === 0) {
     return (
-      <div className="py-16 text-center bg-white rounded-xl border border-dashed border-steel-300">
-        <p className="text-sm font-semibold text-accent">No gallery images available at this time.</p>
-        <p className="text-xs text-steel-500 mt-1">Please check back soon for updated stockyard photographs.</p>
+      <div className="py-20 text-center bg-field rounded-panel">
+        <p className="text-lg font-semibold">No photographs to show yet.</p>
+        <p className="mt-1 text-steel-700">Please check back soon.</p>
       </div>
     );
   }
 
+  // a wide picture, then pairs
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className="rounded-xl overflow-hidden bg-white border border-steel-200 shadow-card hover:shadow-card-hover hover:border-brand/40 transition-all duration-200 flex flex-col group"
-        >
-          <div className="relative h-60 w-full overflow-hidden bg-steel-100">
-            <Image
-              src={item.image}
-              alt={item.title}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-            <div className="absolute top-3 left-3">
-              <span className="px-2.5 py-1 rounded bg-accent/90 text-white text-xs font-semibold shadow-sm backdrop-blur-sm">
-                {item.category}
-              </span>
+    <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
+      {items.map((item, i) => {
+        const wide = i % 3 === 0;
+        return (
+          <figure key={item.id} className={cn(wide && 'md:col-span-2')}>
+            <div
+              className={cn('relative overflow-hidden rounded-panel bg-field aspect-[4/3]', wide && 'md:aspect-video')}
+            >
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                sizes={wide ? '(max-width: 1280px) 100vw, 1216px' : '(max-width: 768px) 100vw, 600px'}
+                className="object-cover"
+              />
             </div>
-          </div>
-
-          <div className="p-5 flex flex-col flex-grow">
-            <h3 className="text-base font-bold text-accent group-hover:text-brand transition-colors">
-              {item.title}
-            </h3>
-            <p className="text-xs text-steel-600 mt-2 leading-relaxed flex-grow">
-              {item.description}
-            </p>
-          </div>
-        </div>
-      ))}
+            <figcaption className="mt-5 max-w-xl">
+              <h3 className="text-xl">{item.title}</h3>
+              <p className="mt-2 leading-relaxed text-steel-700">{item.description}</p>
+            </figcaption>
+          </figure>
+        );
+      })}
     </div>
   );
 }

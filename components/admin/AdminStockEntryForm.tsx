@@ -105,7 +105,7 @@ export function AdminStockEntryForm({ onSuccess }: AdminStockEntryFormProps) {
       <div className="flex items-center justify-between pb-3 border-b border-steel-100">
         <div>
           <h3 className="text-base font-bold text-accent flex items-center gap-2">
-            <PlusCircle className="w-5 h-5 text-brand" />
+            <PlusCircle className="w-5 h-5 text-brand-600" />
             <span>Enter Verified Stock Consignment (kg)</span>
           </h3>
           <p className="text-xs text-steel-500 mt-0.5">
@@ -188,7 +188,7 @@ export function AdminStockEntryForm({ onSuccess }: AdminStockEntryFormProps) {
                 Quantity (kg) *
               </label>
               {numericQty > 0 && (
-                <span className="text-xs font-mono font-bold text-brand">
+                <span className="text-xs font-mono font-bold text-brand-600">
                   = {mtEquivalent} MT
                 </span>
               )}
@@ -225,7 +225,7 @@ export function AdminStockEntryForm({ onSuccess }: AdminStockEntryFormProps) {
             <label className="block text-xs font-bold text-accent mb-1 uppercase tracking-wider flex items-center justify-between">
               <span>Yard Bay / Berth</span>
               {bays.length > 0 && (
-                <span className="text-[10px] font-mono text-emerald-800 font-bold lowercase">
+                <span className="text-xs font-mono text-emerald-800 font-bold lowercase">
                   ({bays.length} active in db)
                 </span>
               )}

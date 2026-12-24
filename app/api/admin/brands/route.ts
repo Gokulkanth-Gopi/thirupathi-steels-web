@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getAllBrands, createBrand } from '@/lib/db/content';
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching brands:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to fetch brands' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { name, category, tagline, description, features, logo, is_active, display_order, id } = body;
 
-    if (!name || !name.trim()) {
+    if (typeof name !== 'string' || !name.trim()) {
       return NextResponse.json(
         { success: false, error: 'Brand name is required' },
         { status: 400 }
@@ -67,9 +68,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, data: newBrand });
   } catch (error: any) {
     console.error('Error creating brand:', error);
+    if (error?.code === '23505' || error?.message?.includes('duplicate key')) {
+      return NextResponse.json({ success: false, error: 'This brand already exists.' }, { status: 409 });
+    }
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to create brand' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

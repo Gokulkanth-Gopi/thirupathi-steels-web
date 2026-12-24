@@ -74,7 +74,7 @@ function LiveStockContent() {
     return (
       <div className="min-h-screen bg-steel-50 flex items-center justify-center p-4">
         <div className="text-center space-y-2">
-          <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+          <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
           <p className="text-sm font-semibold text-accent">Verifying Staff Credentials...</p>
         </div>
       </div>
@@ -101,7 +101,7 @@ function LiveStockContent() {
               className="bg-white cursor-pointer"
               title="Refresh table"
             >
-              <RefreshCw className={`w-4 h-4 ${loadingLots ? 'animate-spin text-brand' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loadingLots ? 'animate-spin text-brand-600' : ''}`} />
             </Button>
             <Button
               variant="primary"
@@ -157,7 +157,7 @@ function LiveStockContent() {
             <div className="mt-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>&gt; 1,500 kg threshold</span>
+                <span>Above the low-stock limit</span>
               </span>
             </div>
           </div>
@@ -180,7 +180,7 @@ function LiveStockContent() {
             <div className="mt-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                 <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                <span>&le; 1,500 kg threshold</span>
+                <span>At or under the limit</span>
               </span>
             </div>
           </div>
@@ -190,7 +190,7 @@ function LiveStockContent() {
               <span className="text-xs font-bold uppercase tracking-wider text-steel-500">
                 PostgreSQL Security
               </span>
-              <div className="w-8 h-8 rounded-full border border-steel-200 bg-neutral/80 flex items-center justify-center text-brand group-hover:text-brand-700 transition-colors">
+              <div className="w-8 h-8 rounded-full border border-steel-200 bg-neutral/80 flex items-center justify-center text-brand-600 group-hover:text-brand-700 transition-colors">
                 <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
@@ -201,7 +201,7 @@ function LiveStockContent() {
               </div>
             </div>
             <div className="mt-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
                 <span>Atomic ledger logging</span>
               </span>
             </div>
@@ -221,7 +221,7 @@ function LiveStockContent() {
         {/* Inventory Register Table */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <Package className="w-4 h-4 text-brand" />
+            <Package className="w-4 h-4 text-brand-600" />
             <h2 className="text-base font-bold text-accent">Active Yard Inventory Lots</h2>
           </div>
 
@@ -242,7 +242,7 @@ export default function AdminLiveStockPage() {
       fallback={
         <div className="min-h-screen bg-steel-50 flex items-center justify-center p-4">
           <div className="text-center space-y-2">
-            <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+            <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
             <p className="text-sm font-semibold text-accent">Loading Yard Inventory Lots...</p>
           </div>
         </div>

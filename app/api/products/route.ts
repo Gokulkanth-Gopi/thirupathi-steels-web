@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getActiveProducts } from '@/lib/db/products';
 
@@ -13,6 +14,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, data: products });
   } catch (error) {
     console.error('API Error in GET /api/products:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch products' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to fetch products' }, { status: errorStatus(error) });
   }
 }

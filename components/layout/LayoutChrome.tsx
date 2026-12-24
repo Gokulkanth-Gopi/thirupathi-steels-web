@@ -4,6 +4,7 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { FloatingActions } from '@/components/layout/FloatingActions';
 
 interface LayoutChromeProps {
   children: React.ReactNode;
@@ -37,9 +38,16 @@ export function LayoutChrome({ children }: LayoutChromeProps) {
 
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:top-4 focus:left-4 focus:px-5 focus:py-3 focus:rounded-full focus:bg-white focus:text-accent focus:font-semibold"
+      >
+        Skip to content
+      </a>
       <Header />
-      <main className="flex-grow">{children}</main>
+      <main id="main" className="flex-grow">{children}</main>
       <Footer />
+      <FloatingActions />
     </>
   );
 }

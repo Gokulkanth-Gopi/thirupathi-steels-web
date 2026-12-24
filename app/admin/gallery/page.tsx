@@ -231,7 +231,7 @@ export default function AdminGalleryPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eaf4ef] text-[#0c4a3b] border border-emerald-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#eaf4ef] text-[#0c4a3b] border border-emerald-200">
                 Live Public Gallery Sync
               </span>
               <span className="text-xs text-steel-500 font-mono">gallery_images table</span>
@@ -251,7 +251,7 @@ export default function AdminGalleryPage() {
               className="px-3.5 py-2 text-xs font-bold text-steel-700 bg-white hover:bg-steel-50 border border-steel-200 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <span>View Public Gallery</span>
-              <ExternalLink className="w-3.5 h-3.5 text-steel-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-steel-500" />
             </Link>
             <button
               onClick={openAddModal}
@@ -298,7 +298,7 @@ export default function AdminGalleryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Total Photographs
               </div>
               <div className="text-2xl font-black text-[#111827] mt-1">{images.length}</div>
@@ -310,7 +310,7 @@ export default function AdminGalleryPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Active on Public
               </div>
               <div className="text-2xl font-black text-emerald-700 mt-1">{activeCount}</div>
@@ -322,7 +322,7 @@ export default function AdminGalleryPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Facility Categories
               </div>
               <div className="text-2xl font-black text-[#0c4a3b] mt-1">{categoriesCount}</div>
@@ -334,7 +334,7 @@ export default function AdminGalleryPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Storage Directory
               </div>
               <div className="text-xs font-mono font-bold text-steel-700 mt-2 truncate">
@@ -349,7 +349,7 @@ export default function AdminGalleryPage() {
 
         {/* Notice Strip */}
         <div className="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200/80 text-brand-900 text-xs flex items-center gap-2.5">
-          <Info className="w-4 h-4 text-brand flex-shrink-0" />
+          <Info className="w-4 h-4 text-brand-600 flex-shrink-0" />
           <span>
             <strong>Public Gallery Reflection:</strong> All active photographs are immediately featured on the public <Link href="/gallery" target="_blank" className="underline font-bold hover:text-brand-950">/gallery</Link> page with responsive high-resolution image rendering and category pill tagging.
           </span>
@@ -371,10 +371,10 @@ export default function AdminGalleryPage() {
                   className="object-cover group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute top-3 left-3 flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-bold backdrop-blur-xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-black/70 text-white text-xs font-bold backdrop-blur-xs">
                     {img.category}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-black/60 text-emerald-300 text-[10px] font-mono font-bold backdrop-blur-xs">
+                  <span className="px-2 py-0.5 rounded-full bg-black/60 text-emerald-300 text-xs font-mono font-bold backdrop-blur-xs">
                     #{img.display_order}
                   </span>
                 </div>
@@ -398,15 +398,15 @@ export default function AdminGalleryPage() {
                   <h4 className="font-extrabold text-[#111827] text-sm leading-snug group-hover:text-[#0c4a3b] transition-colors">
                     {img.title}
                   </h4>
-                  <p className="text-[11px] text-steel-600 mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-steel-600 mt-1 line-clamp-2 leading-relaxed">
                     {img.description || 'No description provided.'}
                   </p>
                 </div>
 
                 <div className="pt-3 border-t border-steel-100 flex items-center justify-between text-xs">
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-bold ${
-                      img.is_active ? 'text-emerald-700' : 'text-steel-400'
+                    className={`inline-flex items-center gap-1 text-xs font-bold ${
+                      img.is_active ? 'text-emerald-700' : 'text-steel-500'
                     }`}
                   >
                     <span
@@ -495,14 +495,14 @@ export default function AdminGalleryPage() {
                     <h3 className="text-sm font-black text-[#111827]">
                       {editingImage ? 'Edit Gallery Photograph' : 'Add Gallery Photograph'}
                     </h3>
-                    <p className="text-[11px] text-steel-500">
+                    <p className="text-xs text-steel-500">
                       Upload yard infrastructure or logistics photography
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1.5 text-steel-400 hover:text-steel-700 rounded-lg cursor-pointer"
+                  className="p-1.5 text-steel-500 hover:text-steel-700 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -512,10 +512,10 @@ export default function AdminGalleryPage() {
                 {/* Image Upload Area */}
                 <div className="p-3.5 rounded-xl bg-steel-50 border border-steel-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-steel-700 uppercase tracking-wider">
+                    <label className="text-xs font-bold text-steel-700 uppercase tracking-wider">
                       Photograph File *
                     </label>
-                    <span className="text-[10px] text-steel-500 font-mono">JPG, PNG, WebP, AVIF</span>
+                    <span className="text-xs text-steel-500 font-mono">JPG, PNG, WebP, AVIF</span>
                   </div>
 
                   <div className="relative h-44 w-full bg-white rounded-xl border border-dashed border-steel-300 flex items-center justify-center overflow-hidden">
@@ -537,9 +537,9 @@ export default function AdminGalleryPage() {
                       </div>
                     ) : (
                       <div className="text-center p-4">
-                        <Camera className="w-8 h-8 text-steel-400 mx-auto mb-1.5" />
+                        <Camera className="w-8 h-8 text-steel-500 mx-auto mb-1.5" />
                         <p className="text-xs font-bold text-steel-700">Select or Drag Photo Here</p>
-                        <p className="text-[10px] text-steel-500 mt-0.5">Recommended 1200x800px or higher</p>
+                        <p className="text-xs text-steel-500 mt-0.5">Recommended 1200x800px or higher</p>
                       </div>
                     )}
                   </div>
@@ -567,13 +567,13 @@ export default function AdminGalleryPage() {
                       placeholder="Or enter image URL (/images/home/steel-yard-hero.jpg)"
                       value={formData.image_url}
                       onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                      className="flex-1 px-2.5 py-1.5 text-[11px] font-mono bg-white border border-steel-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c4a3b]"
+                      className="flex-1 px-2.5 py-1.5 text-xs font-mono bg-white border border-steel-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c4a3b]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Photograph Title *
                   </label>
                   <input
@@ -588,7 +588,7 @@ export default function AdminGalleryPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Category *
                     </label>
                     <input
@@ -608,7 +608,7 @@ export default function AdminGalleryPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Display Order
                     </label>
                     <input
@@ -625,7 +625,7 @@ export default function AdminGalleryPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Description (Shown on public gallery card)
                   </label>
                   <textarea
@@ -638,7 +638,7 @@ export default function AdminGalleryPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Public Visibility
                   </label>
                   <button

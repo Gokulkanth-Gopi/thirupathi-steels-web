@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getDiameterById, updateDiameter, deleteDiameter } from '@/lib/db/content';
@@ -28,7 +29,7 @@ export async function GET(
     console.error('Error fetching size:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to fetch size' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -66,7 +67,7 @@ export async function PUT(
     console.error('Error updating size:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to update size' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -85,6 +86,7 @@ export async function DELETE(
     }
 
     const { id } = await params;
+    if (!(await getDiameterById(id))) throw new Error('This item was not found');
     await deleteDiameter(id);
 
     return NextResponse.json({ success: true, message: `Size ${id} deleted successfully` });
@@ -92,7 +94,7 @@ export async function DELETE(
     console.error('Error deleting size:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to delete size' },
-      { status: 400 }
+      { status: errorStatus(error, 400) }
     );
   }
 }

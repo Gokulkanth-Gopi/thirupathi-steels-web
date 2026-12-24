@@ -1,54 +1,67 @@
-import React from 'react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/Button';
-import { BUSINESS_INFO } from '@/lib/constants/business';
-import { Phone, MessageCircle } from 'lucide-react';
+'use client';
 
-export interface CTASectionProps extends React.HTMLAttributes<HTMLDivElement> {
+import React from 'react';
+import Image from 'next/image';
+import { useShopContact } from '@/components/layout/ShopContactContext';
+import { Button } from './Button';
+import { MessageCircle } from 'lucide-react';
+
+const PICTURES = {
+  gate: ['/images/gallery/yard-gate.jpg', 'The yard gate on Chennai Bye Pass Road, under the long blue SSI sign'],
+  shed: ['/images/gallery/yard-shed-front.jpg', 'Tagged TMT bundles stacked at the front of the shed'],
+  tags: ['/images/gallery/yard-agni-loops.jpg', 'TMT bundles in the yard, each with its yellow 550D mill tag'],
+} as const;
+
+export interface CTASectionProps {
   title?: string;
   subtitle?: string;
+  picture?: keyof typeof PICTURES;
 }
 
+/** Closing section: the yard itself on one side, the number to ring on the other. */
 export function CTASection({
-  title = 'Ready to Order TMT Steel for Your Project?',
-  subtitle = 'Get in touch with our Salem sales and yard dispatch desk for transparent weight slips, authentic mill test certificates, and prompt site delivery.',
-  className,
-  ...props
+  title = 'Ready to order steel for your project?',
+  subtitle = 'Talk to our Salem yard desk for transparent weight slips, authentic mill test certificates and prompt site delivery.',
+  picture = 'gate',
 }: CTASectionProps) {
+  const contact = useShopContact();
+  const [src, alt] = PICTURES[picture];
   return (
-    <div
-      className={cn('bg-accent text-white border-2 border-accent-dark shadow-[8px_8px_0_0_#008C84] relative overflow-hidden', className)}
-      {...props}
-    >
-      <div className="hazard-bar" />
-      <div className="absolute inset-0 top-[10px] subtle-grid pointer-events-none" />
-
-      <div className="relative z-10 max-w-3xl space-y-4 p-8 sm:p-12">
-        <span className="eyebrow text-brand-300">Thirupathi Steels • Salem</span>
-        <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white">{title}</h2>
-        <p className="text-sm sm:text-base text-steel-300 leading-relaxed max-w-2xl">{subtitle}</p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Button href={BUSINESS_INFO.whatsapp.link} variant="whatsapp" size="md">
-            <MessageCircle className="w-4 h-4" />
-            <span>WhatsApp Enquiry</span>
-          </Button>
-
-          <Button href={`tel:${BUSINESS_INFO.phones[0].tel}`} variant="primary" size="md">
-            <Phone className="w-4 h-4" />
-            <span>Call: {BUSINESS_INFO.phones[0].display}</span>
-          </Button>
-
-          <Button
-            href="/live-stock"
-            variant="outline"
-            size="md"
-            className="bg-transparent text-white border-white/60 hover:bg-white/10 hover:text-white hover:border-white"
-          >
-            <span>Check Live Yard Stock</span>
-          </Button>
+    <section className="bg-hazard text-accent">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-16 md:py-20 grid gap-10 lg:grid-cols-2 lg:gap-20 items-center">
+        <div>
+          <h2 className="text-3xl md:text-4xl text-balance">{title}</h2>
+          <p className="mt-3 text-base md:text-lg leading-relaxed max-w-md text-pretty">{subtitle}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button href={contact.whatsapp.link} variant="secondary" size="md">
+              <MessageCircle aria-hidden="true" className="w-4 h-4" />
+              <span>WhatsApp us</span>
+            </Button>
+            <div className="flex gap-x-6">
+              {contact.phones.map((p) => (
+                <a
+                  key={p.tel}
+                  href={`tel:${p.tel}`}
+                  className="py-2 font-semibold tabular-nums whitespace-nowrap underline-offset-4 decoration-2 hover:underline"
+                >
+                  {p.display.replace('+91 ', '')}
+                </a>
+              ))}
+            </div>
+          </div>
+          <p className="mt-4 text-sm">{contact.hours[0]}</p>
+        </div>
+        <div className="relative aspect-[3/2] rounded-panel overflow-hidden">
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 600px"
+            quality={88}
+            className="settle-in object-cover"
+          />
         </div>
       </div>
-    </div>
+    </section>
   );
 }

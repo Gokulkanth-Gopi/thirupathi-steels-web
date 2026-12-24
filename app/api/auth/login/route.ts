@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import {
@@ -22,10 +23,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { username, password } = body;
+    const body = await request.json().catch(() => null);
+    const { username, password } = body ?? {};
 
-    if (!username || !password) {
+    if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
       return NextResponse.json(
         { success: false, error: 'Username and password are required' },
         { status: 400 }
@@ -101,7 +102,7 @@ export async function POST(request: NextRequest) {
     console.error('Login error:', err);
     return NextResponse.json(
       { success: false, error: 'An unexpected authentication error occurred' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }

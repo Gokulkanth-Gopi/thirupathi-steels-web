@@ -9,8 +9,8 @@ export const PRIVATE_STORAGE_DIR =
   process.env.DOCUMENT_STORAGE_DIR ||
   path.resolve(process.cwd(), 'private_uploads/documents');
 
-// Ensure directory exists
-if (!fs.existsSync(PRIVATE_STORAGE_DIR)) {
+// Ensure directory exists. turbopackIgnore keeps the build from bundling the whole project for this folder.
+if (!fs.existsSync(/*turbopackIgnore: true*/ PRIVATE_STORAGE_DIR)) {
   fs.mkdirSync(PRIVATE_STORAGE_DIR, { recursive: true });
 }
 
@@ -181,7 +181,7 @@ export async function processAndStoreDocument(
 
   // Prevent directory traversal
   const resolvedPath = path.resolve(storagePath);
-  if (!resolvedPath.startsWith(path.resolve(PRIVATE_STORAGE_DIR))) {
+  if (!resolvedPath.startsWith(path.resolve(/*turbopackIgnore: true*/ PRIVATE_STORAGE_DIR))) {
     throw new Error('Path traversal attempt detected');
   }
 
@@ -204,7 +204,7 @@ export async function processAndStoreDocument(
 export function removeStoredFile(storagePath: string): boolean {
   try {
     const resolved = path.resolve(storagePath);
-    if (!resolved.startsWith(path.resolve(PRIVATE_STORAGE_DIR))) {
+    if (!resolved.startsWith(path.resolve(/*turbopackIgnore: true*/ PRIVATE_STORAGE_DIR))) {
       console.warn('Attempted to delete file outside private storage dir:', storagePath);
       return false;
     }

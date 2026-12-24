@@ -148,7 +148,7 @@ export default function AdminBillDetailPage() {
     return (
       <div className="min-h-screen bg-steel-50 flex items-center justify-center p-4">
         <div className="text-center space-y-2">
-          <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+          <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
           <p className="text-sm font-semibold text-accent">Loading Bill & Document Details...</p>
         </div>
       </div>
@@ -163,7 +163,7 @@ export default function AdminBillDetailPage() {
           <h2 className="text-lg font-bold text-accent">{errorMsg || 'Bill Not Found'}</h2>
           <Link
             href="/admin/bills"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:underline"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Bills Register</span>
@@ -180,7 +180,7 @@ export default function AdminBillDetailPage() {
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/admin/bills"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-steel-600 hover:text-brand transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-steel-600 hover:text-brand-600 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Bills Register</span>
@@ -205,17 +205,17 @@ export default function AdminBillDetailPage() {
         <div className="bg-white p-6 rounded-2xl border border-steel-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-brand uppercase tracking-wider font-mono">
+              <span className="text-xs font-bold text-brand-600 uppercase tracking-wider font-mono">
                 Consignment Invoice
               </span>
-              <span className="text-xs text-steel-400">•</span>
+              <span className="text-xs text-steel-500">•</span>
               <span className="text-xs text-steel-500 font-mono">Recorded {bill.created_at.slice(0, 10)}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-accent font-mono tracking-tight">
               {bill.bill_number}
             </h1>
             <p className="text-xs sm:text-sm text-steel-600 flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-brand" />
+              <Building2 className="w-4 h-4 text-brand-600" />
               <span className="font-semibold text-accent">{bill.supplier}</span>
             </p>
           </div>
@@ -238,23 +238,23 @@ export default function AdminBillDetailPage() {
             {/* Commercial & Transport Info Card */}
             <div className="bg-white p-5 rounded-xl border border-steel-200 shadow-2xs space-y-4">
               <h2 className="text-xs font-bold uppercase tracking-wider text-steel-500 flex items-center gap-1.5 border-b border-steel-100 pb-2.5">
-                <Building2 className="w-4 h-4 text-brand" />
+                <Building2 className="w-4 h-4 text-brand-600" />
                 <span>Commercial & Consignment Details</span>
               </h2>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Invoice Date</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Invoice Date</span>
                   <span className="font-bold text-accent font-mono text-sm">{bill.bill_date}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Transport Vehicle</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Transport Vehicle</span>
                   <span className="font-bold text-accent font-mono text-sm uppercase">
                     {bill.vehicle_no || 'Unspecified'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Recorded By</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Recorded By</span>
                   <span className="font-bold text-accent">{bill.created_by_name || 'Admin'}</span>
                 </div>
               </div>
@@ -264,12 +264,12 @@ export default function AdminBillDetailPage() {
             <div className="bg-white p-5 rounded-xl border border-steel-200 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-steel-100 pb-2.5">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-steel-500 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-brand" />
+                  <Layers className="w-4 h-4 text-brand-600" />
                   <span>Physical Yard Stock Allocation</span>
                 </h2>
                 <Link
                   href="/admin/live-stock"
-                  className="text-[11px] font-bold text-brand hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1"
                 >
                   <span>Yard Dashboard</span>
                   <ExternalLink className="w-3 h-3" />
@@ -278,34 +278,34 @@ export default function AdminBillDetailPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Brand & Spec</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Brand & Spec</span>
                   <span className="font-bold text-accent text-sm">
                     {bill.brand_name || 'TMT Steel'} ({bill.diameter_mm} mm)
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Steel Grade</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Steel Grade</span>
                   <span className="font-bold text-accent text-sm font-mono">{bill.grade || 'Fe 550D'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Physical Lot #</span>
-                  <span className="font-bold text-brand font-mono text-sm">{bill.lot_number || 'N/A'}</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Physical Lot #</span>
+                  <span className="font-bold text-brand-600 font-mono text-sm">{bill.lot_number || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Inward Tonnage</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Inward Tonnage</span>
                   <span className="font-extrabold text-accent text-sm font-mono">
                     {(bill.quantity_kg / 1000.0).toFixed(3)} MT
                   </span>
-                  <span className="text-[10px] text-steel-500 block">
+                  <span className="text-xs text-steel-500 block">
                     ({bill.quantity_kg.toLocaleString('en-IN')} kg)
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Location / Yard</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Location / Yard</span>
                   <span className="font-bold text-accent">Salem Main Yard</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-steel-500 uppercase block font-semibold">Stock Movement</span>
+                  <span className="text-xs text-steel-500 uppercase block font-semibold">Stock Movement</span>
                   <span className="font-mono text-emerald-700 font-bold">inward_receipt</span>
                 </div>
               </div>
@@ -314,7 +314,7 @@ export default function AdminBillDetailPage() {
             {/* Financial Breakdown Card */}
             <div className="bg-white p-5 rounded-xl border border-steel-200 shadow-2xs space-y-4">
               <h2 className="text-xs font-bold uppercase tracking-wider text-steel-500 flex items-center gap-1.5 border-b border-steel-100 pb-2.5">
-                <Calculator className="w-4 h-4 text-brand" />
+                <Calculator className="w-4 h-4 text-brand-600" />
                 <span>Financial & GST Breakdown</span>
               </h2>
 
@@ -337,7 +337,7 @@ export default function AdminBillDetailPage() {
 
                 <div className="flex justify-between pt-2 text-sm font-extrabold">
                   <span className="text-accent">Grand Total Consignment Spend</span>
-                  <span className="font-mono text-brand text-base">
+                  <span className="font-mono text-brand-600 text-base">
                     ₹{bill.total_amount?.toLocaleString('en-IN') || '0'}
                   </span>
                 </div>
@@ -348,13 +348,13 @@ export default function AdminBillDetailPage() {
             <div className="bg-white p-5 rounded-xl border border-steel-200 shadow-2xs space-y-3">
               <div className="flex items-center justify-between border-b border-steel-100 pb-2">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-steel-500 flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-brand" />
+                  <FileText className="w-4 h-4 text-brand-600" />
                   <span>Internal Yard Notes & Cross-References</span>
                 </h2>
                 {!editingNotes && (
                   <button
                     onClick={() => setEditingNotes(true)}
-                    className="text-xs font-bold text-brand hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -429,22 +429,22 @@ export default function AdminBillDetailPage() {
                     Confidential Documents
                   </h2>
                 </div>
-                <span className="text-[11px] font-mono font-bold bg-steel-100 text-steel-700 px-2 py-0.5 rounded-full">
+                <span className="text-xs font-mono font-bold bg-steel-100 text-steel-700 px-2 py-0.5 rounded-full">
                   {bill.documents?.length || 0}
                 </span>
               </div>
 
-              <p className="text-[11px] text-steel-500 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-steel-400 flex-shrink-0" />
+              <p className="text-xs text-steel-500 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-steel-500 flex-shrink-0" />
                 <span>Invoices, weighbridge slips, and mill test certificates stored securely outside web root.</span>
               </p>
 
               {/* Document List */}
               {!bill.documents || bill.documents.length === 0 ? (
                 <div className="p-6 text-center border-2 border-dashed border-steel-200 rounded-xl space-y-2">
-                  <Paperclip className="w-8 h-8 text-steel-400 mx-auto" />
+                  <Paperclip className="w-8 h-8 text-steel-500 mx-auto" />
                   <p className="text-xs font-bold text-steel-700">No Documents Attached</p>
-                  <p className="text-[11px] text-steel-500">
+                  <p className="text-xs text-steel-500">
                     Attach supplier invoices, weighment tickets, or delivery challans.
                   </p>
                   <Button
@@ -464,12 +464,12 @@ export default function AdminBillDetailPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2 truncate">
-                          <FileText className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+                          <FileText className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
                           <div className="truncate">
                             <span className="text-xs font-bold text-accent truncate block" title={doc.original_filename}>
                               {doc.original_filename}
                             </span>
-                            <span className="text-[10px] font-mono uppercase text-steel-500 block">
+                            <span className="text-xs font-mono uppercase text-steel-500 block">
                               {doc.document_type.replace(/_/g, ' ')} • {(doc.file_size_bytes / 1024).toFixed(1)} KB
                             </span>
                           </div>
@@ -479,7 +479,7 @@ export default function AdminBillDetailPage() {
                           <button
                             onClick={() => setPreviewDoc(doc)}
                             title="Preview Document"
-                            className="p-1.5 text-steel-600 hover:text-brand hover:bg-white rounded-md transition-colors cursor-pointer"
+                            className="p-1.5 text-steel-600 hover:text-brand-600 hover:bg-white rounded-md transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -499,7 +499,7 @@ export default function AdminBillDetailPage() {
                         </div>
                       </div>
 
-                      <div className="text-[10px] text-steel-400 flex items-center justify-between pt-1 border-t border-steel-100">
+                      <div className="text-xs text-steel-500 flex items-center justify-between pt-1 border-t border-steel-100">
                         <span>Uploaded by {doc.uploaded_by_name}</span>
                         <span>{doc.created_at.slice(0, 10)}</span>
                       </div>
@@ -508,7 +508,7 @@ export default function AdminBillDetailPage() {
 
                   <button
                     onClick={() => setShowUploadModal(true)}
-                    className="w-full py-2 border-2 border-dashed border-steel-300 hover:border-brand/60 rounded-xl text-xs font-bold text-steel-600 hover:text-brand flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-2 border-2 border-dashed border-steel-300 hover:border-brand/60 rounded-xl text-xs font-bold text-steel-600 hover:text-brand-600 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <UploadCloud className="w-3.5 h-3.5" />
                     <span>Attach Another Document</span>

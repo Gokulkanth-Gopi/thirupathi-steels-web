@@ -18,10 +18,10 @@ interface SaasAdminLayoutProps {
 
 export function SaasAdminLayout({
   children,
-  lotsCount = 0,
-  billsCount = 0,
-  movementsCount = 0,
-  baysCount: explicitBaysCount,
+  lotsCount,
+  billsCount,
+  movementsCount,
+  baysCount,
   onSearchChange,
   onQuickNewLot,
 }: SaasAdminLayoutProps) {
@@ -29,7 +29,8 @@ export function SaasAdminLayout({
   const [user, setUser] = useState<{ id: string; username: string; fullName: string; role: string } | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [baysCount, setBaysCount] = useState<number | undefined>(explicitBaysCount);
+  // Row counts for the menu; a page that already holds a list passes its own, fresher number.
+  const [counts, setCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     async function verifyAuth() {
@@ -50,28 +51,19 @@ export function SaasAdminLayout({
       }
     }
 
-    async function fetchBaysCount() {
-      if (explicitBaysCount !== undefined) {
-        setBaysCount(explicitBaysCount);
-        return;
-      }
+    async function fetchCounts() {
       try {
-        const res = await fetch('/api/bays', {
-          cache: 'no-store',
-          headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' },
-        });
+        const res = await fetch('/api/admin/stats', { cache: 'no-store' });
         const json = await res.json();
-        if (json.success && json.data?.bays) {
-          setBaysCount(json.data.bays.length);
-        }
+        if (json.success) setCounts(json.data.tables);
       } catch (e) {
-        console.error('Failed to fetch bays count for sidebar:', e);
+        console.error('Failed to fetch sidebar counts:', e);
       }
     }
 
     verifyAuth();
-    fetchBaysCount();
-  }, [router, explicitBaysCount]);
+    fetchCounts();
+  }, [router]);
 
   if (checkingAuth) {
     return (
@@ -91,10 +83,10 @@ export function SaasAdminLayout({
       {/* Desktop Left Sidebar: Permanently fixed and stationary */}
       <div className="hidden md:flex flex-col h-screen shrink-0 sticky top-0 overflow-hidden z-20">
         <SaasSidebar
-          lotsCount={lotsCount}
-          billsCount={billsCount}
-          movementsCount={movementsCount}
-          baysCount={baysCount}
+          lotsCount={lotsCount ?? counts.stock_lots}
+          billsCount={billsCount ?? counts.bills}
+          movementsCount={movementsCount ?? counts.stock_movements}
+          baysCount={baysCount ?? counts.yard_bays}
         />
       </div>
 
@@ -121,10 +113,10 @@ export function SaasAdminLayout({
             <X className="w-5 h-5" />
           </button>
           <SaasSidebar
-            lotsCount={lotsCount}
-            billsCount={billsCount}
-            movementsCount={movementsCount}
-            baysCount={baysCount}
+            lotsCount={lotsCount ?? counts.stock_lots}
+            billsCount={billsCount ?? counts.bills}
+            movementsCount={movementsCount ?? counts.stock_movements}
+            baysCount={baysCount ?? counts.yard_bays}
             onCloseMobile={() => setMobileMenuOpen(false)}
           />
         </div>
