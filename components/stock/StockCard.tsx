@@ -1,3 +1,4 @@
+import { useShopContact } from '@/components/layout/ShopContactContext';
 import React from 'react';
 import { LiveStockWithDetails } from '@/db/schema';
 import { StockStatusBadge } from '@/components/ui/StockStatusBadge';
@@ -11,15 +12,16 @@ export interface StockCardProps {
 }
 
 export function StockCard({ item, onPreviewBill }: StockCardProps) {
+  const contact = useShopContact();
   return (
     <div className="rounded-xl bg-white border border-steel-200 p-5 shadow-card hover:shadow-card-hover hover:border-brand/40 transition-all duration-200 flex flex-col justify-between group">
       <div>
         <div className="flex items-start justify-between gap-3 mb-3">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand block mb-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block mb-1">
               {item.brand} • {item.grade}
             </span>
-            <h3 className="text-base font-extrabold text-accent group-hover:text-brand transition-colors">
+            <h3 className="text-base font-extrabold text-accent group-hover:text-brand-600 transition-colors">
               {item.product_name}
             </h3>
           </div>
@@ -64,20 +66,20 @@ export function StockCard({ item, onPreviewBill }: StockCardProps) {
         {item.bill_number ? (
           <button
             onClick={() => onPreviewBill?.(item)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Bill: {item.bill_number}</span>
           </button>
         ) : (
           <span className="text-xs text-steel-500 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-brand" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-brand-600" />
             <span>Mill Verified</span>
           </span>
         )}
 
         <Button
-          href={`https://wa.me/919003461089?text=Hello%20Thirupathi%20Steels,%20I%20want%20to%20enquire%20about%20stock%20for%20${encodeURIComponent(
+          href={`https://wa.me/${contact.whatsapp.number}?text=Hello%20Thirupathi%20Steels,%20I%20want%20to%20enquire%20about%20stock%20for%20${encodeURIComponent(
             item.product_name
           )}`}
           variant="outline"

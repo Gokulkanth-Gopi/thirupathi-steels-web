@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getStockLotById,
@@ -49,7 +50,7 @@ export async function GET(
     console.error('API Error in GET /api/stock/[id]:', error?.message || error);
     return NextResponse.json(
       { success: false, error: 'Failed to retrieve stock lot details' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -109,7 +110,7 @@ export async function PUT(
     const isConflict = error?.message?.includes('negative stock') || error?.message?.includes('Overselling');
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to adjust stock lot' },
-      { status: isConflict ? 409 : 500 }
+      { status: isConflict ? 409 : errorStatus(error) }
     );
   }
 }
@@ -159,7 +160,7 @@ export async function PATCH(
     console.error('API Error in PATCH /api/stock/[id]:', error?.message || error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to update bay allocation' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

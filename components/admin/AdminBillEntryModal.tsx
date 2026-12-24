@@ -135,17 +135,17 @@ export function AdminBillEntryModal({
         {/* Header */}
         <div className="bg-steel-900 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white">
+            <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white">
               <FilePlus2 className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-base font-bold tracking-tight">Record Inward Consignment Bill</h2>
-              <p className="text-xs text-steel-400">Atomic bill creation and physical yard stock lot update</p>
+              <p className="text-xs text-steel-500">Atomic bill creation and physical yard stock lot update</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-steel-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            className="text-steel-500 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -163,7 +163,7 @@ export function AdminBillEntryModal({
           {/* Section 1: Bill & Supplier Details */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-steel-500 mb-3 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-brand" />
+              <Building2 className="w-3.5 h-3.5 text-brand-600" />
               <span>Invoice & Commercial Information</span>
             </h3>
 
@@ -214,7 +214,7 @@ export function AdminBillEntryModal({
                   Transport Vehicle Number
                 </label>
                 <div className="relative">
-                  <Truck className="w-3.5 h-3.5 absolute left-3 top-2.5 text-steel-400" />
+                  <Truck className="w-3.5 h-3.5 absolute left-3 top-2.5 text-steel-500" />
                   <input
                     type="text"
                     placeholder="e.g. TN-30-AA-5588"
@@ -245,7 +245,7 @@ export function AdminBillEntryModal({
           {/* Section 2: Steel Lot Specifications */}
           <div className="pt-2 border-t border-steel-100">
             <h3 className="text-xs font-bold uppercase tracking-wider text-steel-500 mb-3 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-brand" />
+              <Layers className="w-3.5 h-3.5 text-brand-600" />
               <span>Steel Specifications & Yard Placement</span>
             </h3>
 
@@ -313,7 +313,7 @@ export function AdminBillEntryModal({
                   onChange={(e) => setQuantityKg(e.target.value)}
                   className="w-full text-xs px-3 py-2 border border-steel-300 rounded-lg focus:ring-2 focus:ring-brand/30 focus:border-brand font-mono font-bold"
                 />
-                <span className="text-[10px] text-steel-500 mt-0.5 block">
+                <span className="text-xs text-steel-500 mt-0.5 block">
                   ≈ {tonnageMt} Metric Tons
                 </span>
               </div>
@@ -338,7 +338,7 @@ export function AdminBillEntryModal({
                 <label className="block text-xs font-semibold text-steel-700 mb-1 flex items-center justify-between">
                   <span>Yard Bay / Stacking Berth</span>
                   {bays.length > 0 && (
-                    <span className="text-[10px] font-mono text-emerald-800 font-bold lowercase">
+                    <span className="text-xs font-mono text-emerald-800 font-bold lowercase">
                       ({bays.length} in db)
                     </span>
                   )}
@@ -362,22 +362,22 @@ export function AdminBillEntryModal({
           {/* Section 3: Live Financial Summary Breakdown */}
           <div className="bg-steel-50 border border-steel-200 rounded-xl p-3.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-accent mb-2">
-              <Calculator className="w-3.5 h-3.5 text-brand" />
+              <Calculator className="w-3.5 h-3.5 text-brand-600" />
               <span>Commercial Breakdown (18% GST Applicable)</span>
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="bg-white p-2 rounded-lg border border-steel-200">
-                <span className="text-[10px] text-steel-500 uppercase block">Subtotal</span>
+                <span className="text-xs text-steel-500 uppercase block">Subtotal</span>
                 <span className="font-mono font-bold text-accent">₹{subtotal.toLocaleString('en-IN')}</span>
               </div>
               <div className="bg-white p-2 rounded-lg border border-steel-200">
-                <span className="text-[10px] text-steel-500 uppercase block">GST (18%)</span>
+                <span className="text-xs text-steel-500 uppercase block">GST (18%)</span>
                 <span className="font-mono font-bold text-amber-700">₹{tax.toLocaleString('en-IN')}</span>
               </div>
               <div className="bg-brand/10 p-2 rounded-lg border border-brand/20">
-                <span className="text-[10px] text-brand uppercase font-bold block">Total Spend</span>
-                <span className="font-mono font-extrabold text-brand">₹{total.toLocaleString('en-IN')}</span>
+                <span className="text-xs text-brand-600 uppercase font-bold block">Total Spend</span>
+                <span className="font-mono font-extrabold text-brand-600">₹{total.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>

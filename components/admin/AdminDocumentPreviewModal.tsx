@@ -39,7 +39,7 @@ export function AdminDocumentPreviewModal({
         {/* Header Bar */}
         <div className="px-5 py-3.5 bg-steel-950 border-b border-steel-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3 truncate pr-4">
-            <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-600 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="truncate">
@@ -47,11 +47,11 @@ export function AdminDocumentPreviewModal({
                 <span className="text-xs font-bold text-white truncate max-w-sm sm:max-w-md">
                   {document.original_filename}
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-steel-800 text-steel-300 uppercase shrink-0">
+                <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-steel-800 text-steel-300 uppercase shrink-0">
                   {document.document_type.replace(/_/g, ' ')}
                 </span>
               </div>
-              <span className="text-[11px] text-steel-400">
+              <span className="text-xs text-steel-500">
                 Uploaded by {document.uploaded_by_name} • {(document.file_size_bytes / 1024).toFixed(1)} KB
               </span>
             </div>
@@ -71,7 +71,7 @@ export function AdminDocumentPreviewModal({
               href={streamUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white hover:bg-brand-dark transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white hover:bg-brand-dark transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Open New Tab</span>
@@ -79,7 +79,7 @@ export function AdminDocumentPreviewModal({
 
             <button
               onClick={onClose}
-              className="p-1.5 text-steel-400 hover:text-white rounded-lg hover:bg-steel-800 transition-colors cursor-pointer"
+              className="p-1.5 text-steel-500 hover:text-white rounded-lg hover:bg-steel-800 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -112,7 +112,7 @@ export function AdminDocumentPreviewModal({
               <a
                 href={streamUrl}
                 download={document.original_filename}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-brand text-white text-xs font-bold rounded-lg"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 text-white text-xs font-bold rounded-lg"
               >
                 <Download className="w-4 h-4" />
                 <span>Download File</span>

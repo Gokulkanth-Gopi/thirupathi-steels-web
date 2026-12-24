@@ -1,201 +1,142 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
-import { BUSINESS_INFO } from '@/lib/constants/business';
-import { Phone, MessageCircle, Menu, X, MapPin } from 'lucide-react';
+import { useShopContact } from '@/components/layout/ShopContactContext';
+import { MessageCircle, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'TMT Products', href: '/tmt-products' },
-  { label: 'Live Stock', href: '/live-stock', isLive: true },
+  { label: 'TMT products', href: '/tmt-products' },
+  { label: 'Live stock', href: '/live-stock' },
   { label: 'Brands', href: '/brands' },
   { label: 'Gallery', href: '/gallery' },
+  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
 
 export function Header() {
+  const contact = useShopContact();
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  // On the homepage the bar stays away while the story plays, then returns for the rest of the page.
+  const [returned, setReturned] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const end = document.querySelector('[data-story-end]');
+    const check = () => setReturned(!!end && end.getBoundingClientRect().top <= 0);
+    check();
+    if (!end) return;
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check);
+    return () => {
+      removeEventListener('scroll', check);
+      removeEventListener('resize', check);
+    };
+  }, [pathname]);
+
+  const isActive = (href: string) => pathname === href || (href === '/tmt-products' && pathname === '/products');
+  // the homepage opens on the yard at dusk, so the bar has no ground of its own there
+  const clear = pathname === '/' && !open && !returned;
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b-4 border-accent">
-      {/* Top Utility Bar: Salem Address + Direct Verified Phone Call */}
-      <div className="hidden xl:block bg-accent-dark text-steel-300 font-mono text-[11px] uppercase tracking-wider py-2">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-steel-300">
-              <MapPin className="w-3.5 h-3.5 text-brand-300 flex-shrink-0" />
-              <span>{BUSINESS_INFO.address.street}, {BUSINESS_INFO.address.city} – {BUSINESS_INFO.address.postalCode}</span>
-            </span>
-            <span className="text-steel-600">|</span>
-            <span className="text-brand-300 font-medium">
-              Established 2011 • GSTIN: {BUSINESS_INFO.gstin}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <a
-              href={`tel:${BUSINESS_INFO.phones[0].tel}`}
-              className="text-white hover:text-brand-300 flex items-center gap-1.5 font-medium transition-colors cursor-pointer"
-            >
-              <Phone className="w-3 h-3 text-brand-300" />
-              <span>{BUSINESS_INFO.phones[0].display}</span>
-            </a>
-            <span className="text-steel-600">|</span>
-            <a
-              href={`tel:${BUSINESS_INFO.phones[1].tel}`}
-              className="text-steel-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <span>{BUSINESS_INFO.phones[1].display}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Official Thirupathi Steels Logo */}
-          <Link href="/" className="flex items-center gap-3.5 group cursor-pointer">
-            <div className="relative w-12 h-12 flex-shrink-0 transition-transform duration-200 group-hover:scale-105">
+    <div className="relative z-50 h-20">
+      <header
+        className={cn(
+          'w-full',
+          returned ? 'fixed inset-x-0 top-0 header-return' : 'relative',
+          clear ? 'text-white' : 'text-accent bg-white',
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 sm:gap-6">
+          <Link href="/" className="flex items-center gap-3" aria-label="Thirupathi Steels, home">
+            <span className="relative w-10 h-10 flex-shrink-0">
               <Image
                 src="/images/logo/Teal T and Steel S Emblem-4.png"
-                alt="Thirupathi Steels Logo"
+                alt=""
                 fill
-                sizes="48px"
+                sizes="44px"
                 className="object-contain"
                 priority
               />
-            </div>
-            <div className="flex flex-col">
-              <span className="whitespace-nowrap font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none tracking-wide text-accent group-hover:text-brand transition-colors">
-                THIRUPATHI <span className="text-brand">STEELS</span>
-              </span>
-              <span className="hidden sm:block whitespace-nowrap font-mono text-[10px] tracking-widest text-steel-600 font-medium uppercase mt-1">
-                Salem TMT Steel Retailer & Stockist
-              </span>
-            </div>
+            </span>
+            <span className="font-display text-xl font-bold uppercase leading-none tracking-wide whitespace-nowrap">
+              Thirupathi Steels
+            </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive =
-                pathname === item.href || (item.href === '/tmt-products' && pathname === '/products');
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    'px-2 xl:px-3 py-2 whitespace-nowrap font-display text-base xl:text-lg font-bold uppercase tracking-wider border-b-4 transition-colors duration-150 cursor-pointer',
-                    isActive
-                      ? 'text-accent border-hazard'
-                      : 'text-accent border-transparent hover:text-brand hover:border-brand'
-                  )}
-                >
-                  <span className="flex items-center gap-1.5">
-                    {item.label}
-                    {item.isLive && (
-                      <span className="inline-flex items-center px-1.5 rounded-sm font-mono text-[10px] font-bold bg-hazard text-accent">
-                        LIVE
-                      </span>
-                    )}
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Header Action Buttons: WhatsApp & Call */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            <Button
-              href={BUSINESS_INFO.whatsapp.link}
-              variant="whatsapp"
-              size="sm"
-              className="hidden 2xl:inline-flex"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp</span>
-            </Button>
-
-            <Button
-              href="/live-stock"
-              variant="primary"
-              size="sm"
-              className="whitespace-nowrap"
-            >
-              <span>Live Stock</span>
-            </Button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 rounded-lg text-accent hover:text-brand hover:bg-neutral focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer"
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden border-t border-steel-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              pathname === item.href || (item.href === '/tmt-products' && pathname === '/products');
-            return (
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
+            {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
+                aria-current={isActive(item.href) ? 'page' : undefined}
                 className={cn(
-                  'flex items-center justify-between px-4 py-3 font-display text-xl font-bold uppercase tracking-wider transition-colors',
-                  isActive
-                    ? 'bg-brand-50 text-accent border-l-4 border-hazard'
-                    : 'text-accent hover:bg-neutral hover:text-brand'
+                  'py-2 text-[15px] font-medium whitespace-nowrap underline-offset-8 decoration-2 hover:underline',
+                  isActive(item.href) && 'underline decoration-hazard',
                 )}
               >
-                <span>{item.label}</span>
-                {item.isLive && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-sm font-mono text-xs font-bold bg-hazard text-accent">
-                    LIVE
-                  </span>
-                )}
+                {item.label}
               </Link>
-            );
-          })}
+            ))}
+          </nav>
 
-          <div className="pt-4 border-t border-steel-200 flex flex-col gap-2.5">
-            <Button
-              href={BUSINESS_INFO.whatsapp.link}
-              variant="whatsapp"
-              className="w-full justify-center"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <MessageCircle className="w-4 h-4 mr-2" />
-              <span>WhatsApp Enquiry</span>
-            </Button>
+          <Button
+            href={contact.whatsapp.link}
+            variant={clear ? 'outline' : 'secondary'}
+            size="sm"
+            className="hidden sm:inline-flex ml-auto lg:ml-0"
+          >
+            <MessageCircle aria-hidden="true" className="w-4 h-4" />
+            <span>WhatsApp us</span>
+          </Button>
 
-            <Button
-              href={`tel:${BUSINESS_INFO.phones[0].tel}`}
-              variant="outline"
-              className="w-full justify-center"
-            >
-              <Phone className="w-4 h-4 mr-2 text-brand" />
-              <span>Call: {BUSINESS_INFO.phones[0].display}</span>
-            </Button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="lg:hidden -mr-2 p-2 rounded-full hover:bg-black/5 cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded={open}
+          >
+            {open ? <X aria-hidden="true" className="w-6 h-6" /> : <Menu aria-hidden="true" className="w-6 h-6" />}
+          </button>
         </div>
-      )}
-    </header>
+
+        {open && (
+          <div className="lg:hidden absolute inset-x-0 top-full h-[calc(100svh-5rem)] overflow-y-auto bg-white px-5 pt-4 pb-10 flex flex-col">
+            <nav aria-label="Mobile" className="flex flex-col">
+              {[{ label: 'Home', href: '/' }, ...NAV_ITEMS].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  className={cn(
+                    'py-3 text-2xl font-semibold tracking-tight leading-none',
+                    isActive(item.href) ? 'text-brand-600' : 'hover:text-brand-600',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="mt-auto pt-8 grid gap-3">
+              <Button href={contact.whatsapp.link} variant="secondary" size="lg">
+                <MessageCircle aria-hidden="true" className="w-5 h-5" />
+                <span>WhatsApp us</span>
+              </Button>
+              <Button href={`tel:${contact.phones[0].tel}`} variant="outline" size="lg">
+                Call {contact.phones[0].display}
+              </Button>
+            </div>
+          </div>
+        )}
+      </header>
+    </div>
   );
 }

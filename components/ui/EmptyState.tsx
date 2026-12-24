@@ -22,17 +22,14 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={cn(
-        'text-center py-12 px-4 rounded-xl border border-dashed border-steel-300 bg-white shadow-sm flex flex-col items-center justify-center max-w-lg mx-auto',
-        className
-      )}
+      className={cn('text-center py-20 px-6 rounded-panel bg-white flex flex-col items-center justify-center', className)}
       {...props}
     >
       <div className="w-12 h-12 rounded-full bg-steel-100 text-steel-500 flex items-center justify-center mb-4">
         {icon || <PackageOpen className="w-6 h-6" />}
       </div>
-      <h3 className="text-base font-bold text-accent mb-1">{title}</h3>
-      <p className="text-sm text-steel-600 mb-6 max-w-sm leading-relaxed">{description}</p>
+      <h3 className="text-2xl text-accent mb-3">{title}</h3>
+      <p className="text-steel-700 mb-6 max-w-sm leading-relaxed">{description}</p>
       {actionLabel && onAction && (
         <Button variant="outline" size="sm" onClick={onAction}>
           {actionLabel}

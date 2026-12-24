@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getAllGalleryImages, createGalleryImage } from '@/lib/db/content';
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching gallery images:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to fetch gallery images' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -52,6 +53,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (image_url && !/^(\/|https:\/\/)/.test(image_url.trim())) {
+      return NextResponse.json(
+        { success: false, error: 'Image URL must start with / or https://' },
+        { status: 400 }
+      );
+    }
+
     const newImage = await createGalleryImage({
       title: title.trim(),
       category: category?.trim() || 'Yard Infrastructure',
@@ -66,7 +74,7 @@ export async function POST(request: NextRequest) {
     console.error('Error creating gallery image:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to create gallery image' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

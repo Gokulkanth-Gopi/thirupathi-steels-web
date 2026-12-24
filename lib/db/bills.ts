@@ -8,6 +8,7 @@ import {
   StockMovement,
 } from '@/db/schema';
 import { calculateStockStatus } from './stock';
+import { getYardSettings } from './settings';
 import crypto from 'crypto';
 
 /**
@@ -69,6 +70,7 @@ export async function createInwardBillWithStockMovement(
   input: InwardBillCreationInput,
   actor: { name: string; id?: string }
 ): Promise<BillWithDetails> {
+  const { low_stock_threshold_kg: lowStockKg } = await getYardSettings();
   return withTransaction(async ({ query: txQuery, execute: txExec }) => {
     // 1. Check for Duplicate Bill Number
     const existingBill = await txQuery<{ id: string }>(
@@ -122,7 +124,7 @@ export async function createInwardBillWithStockMovement(
     const timestampStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
     const randomHex = crypto.randomBytes(2).toString('hex').toUpperCase();
     const lotNumber = `TS-${timestampStr}-${input.diameterMm}MM-${randomHex}`;
-    const stockStatus = calculateStockStatus(input.quantityKg);
+    const stockStatus = calculateStockStatus(input.quantityKg, lowStockKg);
 
     // 5. Create Physical Stock Lot (Stored in Kilograms)
     await txExec(

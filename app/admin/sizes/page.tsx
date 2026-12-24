@@ -230,7 +230,7 @@ export default function AdminSizesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eaf4ef] text-[#0c4a3b] border border-emerald-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#eaf4ef] text-[#0c4a3b] border border-emerald-200">
                 Live Public Catalog Sync
               </span>
               <span className="text-xs text-steel-500 font-mono">diameters table</span>
@@ -250,7 +250,7 @@ export default function AdminSizesPage() {
               className="px-3.5 py-2 text-xs font-bold text-steel-700 bg-white hover:bg-steel-50 border border-steel-200 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <span>View Public Page</span>
-              <ExternalLink className="w-3.5 h-3.5 text-steel-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-steel-500" />
             </Link>
             <button
               onClick={openAddModal}
@@ -297,7 +297,7 @@ export default function AdminSizesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Total Sizes
               </div>
               <div className="text-2xl font-black text-[#111827] mt-1">{sizes.length}</div>
@@ -309,7 +309,7 @@ export default function AdminSizesPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Active on Public Site
               </div>
               <div className="text-2xl font-black text-emerald-700 mt-1">{activeCount}</div>
@@ -321,7 +321,7 @@ export default function AdminSizesPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Size Range
               </div>
               <div className="text-xl font-black text-[#111827] mt-1 font-mono">
@@ -339,7 +339,7 @@ export default function AdminSizesPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Tolerance Standard
               </div>
               <div className="text-sm font-black text-[#111827] mt-1 font-mono">
@@ -415,7 +415,7 @@ export default function AdminSizesPage() {
                               className="object-cover rounded-md"
                             />
                           ) : (
-                            <ImageIcon className="w-4 h-4 text-steel-400" />
+                            <ImageIcon className="w-4 h-4 text-steel-500" />
                           )}
                         </div>
                         <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 text-[#0c4a3b] font-black text-xs flex items-center justify-center font-mono shadow-2xs flex-shrink-0">
@@ -423,7 +423,7 @@ export default function AdminSizesPage() {
                         </div>
                         <div>
                           <div className="font-extrabold text-[#111827]">{s.diameter_mm} mm Rebar</div>
-                          <div className="text-[10px] text-steel-500 font-mono">id: {s.id}</div>
+                          <div className="text-xs text-steel-500 font-mono">id: {s.id}</div>
                         </div>
                       </div>
                     </td>
@@ -434,14 +434,14 @@ export default function AdminSizesPage() {
                       {s.primary_use || '—'}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-steel-100 text-steel-700 border border-steel-200">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-steel-100 text-steel-700 border border-steel-200">
                         {s.standard_grades || 'Fe 550D'}
                       </span>
                     </td>
                     <td className="py-3 px-4">
                       <button
                         onClick={() => handleToggleActive(s)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                           s.is_active
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                             : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
@@ -532,14 +532,14 @@ export default function AdminSizesPage() {
                     <h3 className="text-sm font-black text-[#111827]">
                       {editingSize ? `Edit ${editingSize.diameter_mm}mm Rebar` : 'Add New Rebar Size'}
                     </h3>
-                    <p className="text-[11px] text-steel-500">
+                    <p className="text-xs text-steel-500">
                       Configure standard dimensions and catalog details
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1.5 text-steel-400 hover:text-steel-700 rounded-lg cursor-pointer"
+                  className="p-1.5 text-steel-500 hover:text-steel-700 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -548,7 +548,7 @@ export default function AdminSizesPage() {
               <form onSubmit={handleSave} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Diameter (mm) *
                     </label>
                     <input
@@ -563,12 +563,12 @@ export default function AdminSizesPage() {
                       className="w-full px-3 py-2 text-xs font-mono font-bold bg-steel-50 border border-steel-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0c4a3b]/20 focus:border-[#0c4a3b]"
                     />
                     {editingSize && (
-                      <span className="text-[10px] text-steel-400">ID is immutable</span>
+                      <span className="text-xs text-steel-500">ID is immutable</span>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Nominal Weight (kg/m) *
                     </label>
                     <input
@@ -589,10 +589,10 @@ export default function AdminSizesPage() {
                 {/* Bar Size Image Section */}
                 <div className="p-3.5 rounded-xl bg-steel-50 border border-steel-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-steel-700 uppercase tracking-wider">
+                    <label className="text-xs font-bold text-steel-700 uppercase tracking-wider">
                       Rebar Size Photograph
                     </label>
-                    <span className="text-[10px] text-steel-500 font-mono">JPG, PNG, WebP, AVIF</span>
+                    <span className="text-xs text-steel-500 font-mono">JPG, PNG, WebP, AVIF</span>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -644,14 +644,14 @@ export default function AdminSizesPage() {
                         placeholder="Or enter image URL (/images/products/rebar-bundle.jpg)"
                         value={formData.image}
                         onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                        className="w-full px-2.5 py-1 text-[11px] font-mono bg-white border border-steel-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c4a3b]"
+                        className="w-full px-2.5 py-1 text-xs font-mono bg-white border border-steel-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c4a3b]"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Primary Application
                   </label>
                   <input
@@ -664,7 +664,7 @@ export default function AdminSizesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Key Applications (Comma-separated)
                   </label>
                   <input
@@ -677,7 +677,7 @@ export default function AdminSizesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Standard Certified Grades
                   </label>
                   <input
@@ -690,7 +690,7 @@ export default function AdminSizesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Description (Shown on product details)
                   </label>
                   <textarea
@@ -704,7 +704,7 @@ export default function AdminSizesPage() {
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Display Order
                     </label>
                     <input
@@ -718,7 +718,7 @@ export default function AdminSizesPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Public Visibility
                     </label>
                     <button

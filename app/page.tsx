@@ -7,23 +7,15 @@ import { Section } from '@/components/ui/Section';
 import { Button } from '@/components/ui/Button';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { CTASection } from '@/components/ui/CTASection';
-import { ProductCard } from '@/components/products/ProductCard';
-import { BrandCard } from '@/components/brands/BrandCard';
+import { SizeLineup } from '@/components/products/SizeLineup';
+import { BuildingHero } from '@/components/home/BuildingHero';
+import { LoadSlip } from '@/components/home/LoadSlip';
+import { RodTrail } from '@/components/home/RodTrail';
 import { LiveStockBoard } from '@/components/stock/LiveStockBoard';
 import { BUSINESS_INFO } from '@/lib/constants/business';
 import { SUPPORTED_PRODUCTS } from '@/lib/constants/products';
 import { APPROVED_BRANDS } from '@/lib/constants/brands';
 import { getActiveBrands, getActiveDiameters } from '@/lib/db/content';
-import {
-  ShieldCheck,
-  Scale,
-  Clock,
-  Truck,
-  ArrowRight,
-  Phone,
-  MessageCircle,
-  CheckCircle2,
-} from 'lucide-react';
 
 export const metadata: Metadata = constructMetadata({
   title: 'Thirupathi Steels — Quality TMT for a Stronger Tomorrow | Salem Stockist',
@@ -32,11 +24,23 @@ export const metadata: Metadata = constructMetadata({
   canonicalUrl: '/',
 });
 
+const TRUST = [
+  [
+    'Zero weight discrepancies',
+    'Our own electronic weighbridge in Salem. You get exact tare and gross weight slips with every vehicle.',
+  ],
+  [
+    'Mill test certificates',
+    'Batch-wise chemical and mechanical test reports from Tata Tiscon, Suryadev, Agni and SSI come with the invoice.',
+  ],
+  ['Dependable since 2011', 'More than 15 years of supply to engineers, contractors and home builders across Salem.'],
+];
+
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   let brandsList: any[] = APPROVED_BRANDS;
-  let featuredProducts: any[] = SUPPORTED_PRODUCTS.slice(0, 3);
+  let products: any[] = SUPPORTED_PRODUCTS;
 
   try {
     const dbBrands = await getActiveBrands();
@@ -50,21 +54,26 @@ export default async function HomePage() {
   try {
     const dbDiameters = await getActiveDiameters();
     if (dbDiameters && dbDiameters.length > 0) {
-      featuredProducts = dbDiameters.slice(0, 3).map((d) => {
+      products = dbDiameters.map((d) => {
         const existingStatic = SUPPORTED_PRODUCTS.find((p) => p.diameterMm === d.diameter_mm);
         return {
           id: d.id,
           diameterMm: d.diameter_mm,
           name: `${d.diameter_mm} mm TMT Rebars`,
           category: 'TMT Reinforcement Steel',
-          standardGrades: d.standard_grades ? d.standard_grades.split(',').map((s) => s.trim()) : ['Fe 550D', 'Fe 500D'],
+          standardGrades: d.standard_grades
+            ? d.standard_grades.split(',').map((s) => s.trim())
+            : ['Fe 550D', 'Fe 500D'],
           primaryUse: d.primary_use || existingStatic?.primaryUse || 'RCC Structural Framing',
           weightKgPerMeter: Number(d.weight_kg_per_meter),
-          description: d.description || existingStatic?.description || `Standard ${d.diameter_mm} mm high-strength TMT rebar.`,
+          description:
+            d.description || existingStatic?.description || `Standard ${d.diameter_mm} mm high-strength TMT rebar.`,
           image: d.image || existingStatic?.image || '/images/products/rebar-bundle.jpg',
           keyApplications: d.key_applications
-            ? (typeof d.key_applications === 'string' ? d.key_applications.split(',').map((s) => s.trim()) : d.key_applications)
-            : (existingStatic?.keyApplications || ['Structural RCC framing']),
+            ? typeof d.key_applications === 'string'
+              ? d.key_applications.split(',').map((s) => s.trim())
+              : d.key_applications
+            : existingStatic?.keyApplications || ['Structural RCC framing'],
         };
       });
     }
@@ -73,212 +82,101 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* 1. Hero Section - Industrial Layout with Official Mascot/Visual */}
-      <section className="relative bg-accent text-white overflow-hidden">
-        <div className="absolute inset-0 subtle-grid pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-20 pb-0">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            {/* Left Column: Core Value Proposition */}
-            <div className="lg:col-span-7 space-y-6 pb-4 lg:pb-16">
-              <div className="eyebrow text-brand-300">
-                Salem TMT steel stockist • Est. {BUSINESS_INFO.establishedYear}
-              </div>
+    <div className="flex flex-col">
+      <BuildingHero />
 
-              <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[6rem] font-extrabold leading-[0.92]">
-                Quality TMT for a <span className="text-brand-400">stronger</span> tomorrow
-              </h1>
-
-              <p className="text-base sm:text-lg text-steel-300 leading-relaxed max-w-xl">
-                Salem’s dependable stockist for high-tensile TMT steel bars. Certified Fe 550D primary & secondary rebars directly from approved manufacturers, with electronic weighbridge verification and live yard stock.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Button href="/live-stock" variant="primary" size="lg">
-                  <span>View Live Stock</span>
-                  <ArrowRight className="w-5 h-5" />
-                </Button>
-
-                <Button
-                  href="/products"
-                  variant="outline"
-                  size="lg"
-                  className="bg-transparent text-white border-white/60 hover:bg-white/10 hover:text-white hover:border-white"
-                >
-                  <span>Explore Products</span>
-                </Button>
-
-                <Button href={BUSINESS_INFO.whatsapp.link} variant="whatsapp" size="lg" className="hidden sm:inline-flex">
-                  <MessageCircle className="w-5 h-5" />
-                  <span>WhatsApp</span>
-                </Button>
-              </div>
-            </div>
-
-            {/* Right Column: Mascot on a steel plate */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative bg-neutral border-t-8 border-hazard">
-                <div className="relative h-80 sm:h-[26rem] w-full">
-                  <Image
-                    src="/images/Mascot/Homepage/hero.png"
-                    alt="Thirupathi Steels Mascot Quality Guarantee"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 500px"
-                    className="object-contain p-2"
-                    priority
-                  />
-                </div>
-                <div className="bg-brand text-white flex items-center justify-between px-4 py-3">
-                  <div>
-                    <div className="font-mono text-[11px] uppercase tracking-widest text-brand-100">Salem yard dispatch desk</div>
-                    <div className="font-display text-2xl font-bold tracking-wide">{BUSINESS_INFO.phones[0].display}</div>
-                  </div>
-                  <Link
-                    href="/live-stock"
-                    className="font-display text-base font-bold uppercase tracking-wider bg-accent hover:bg-accent-light text-white px-3 py-1.5"
-                  >
-                    Check stock →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Verified stats as a ruled strip */}
-        <div className="relative border-t border-steel-700 bg-accent-dark">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 divide-x divide-steel-700">
-            {BUSINESS_INFO.stats.map((stat, idx) => (
-              <div key={idx} className="px-4 sm:px-6 py-6 first:pl-0">
-                <div className="font-display text-4xl sm:text-5xl font-extrabold text-hazard leading-none">{stat.value}</div>
-                <div className="mt-2 font-mono text-[11px] uppercase tracking-widest text-white">{stat.label}</div>
-                <div className="text-xs text-steel-400 mt-0.5">{stat.desc}</div>
+      <RodTrail>
+        <div className="bg-white text-accent">
+          <dl className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 pt-20 md:pt-28 pb-4 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-12">
+            {BUSINESS_INFO.stats.slice(0, 3).map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse justify-end last:col-span-2 md:last:col-span-1">
+                <dt className="mt-2 text-base leading-snug text-steel-700">{stat.label}</dt>
+                <dd className="text-3xl md:text-4xl font-semibold tracking-tight leading-none whitespace-nowrap">
+                  {stat.value}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
-      </section>
 
-      {/* 2. Approved Brands Section */}
-      <Section background="neutral" className="py-12 border-b border-steel-200">
-        <SectionHeading
-          badge="TRUSTED PARTNERSHIPS"
-          title="Approved Steel Producers"
-          subtitle="Direct distribution partnerships with verified primary and secondary TMT manufacturers in India."
-          centered
-        />
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {brandsList.map((b) => (
-            <div
-              key={b.id}
-              className="rounded-2xl bg-white border border-steel-200/90 p-5 flex flex-col items-center justify-between text-center shadow-xs hover:border-brand/50 hover:shadow-md transition-all duration-200 group min-h-[190px]"
-            >
-              <div className="w-full h-20 sm:h-24 flex items-center justify-center p-2 mb-3 bg-neutral-50/60 rounded-xl group-hover:bg-neutral-50 transition-colors">
-                <div className="relative w-full h-full max-w-[140px] max-h-[64px]">
+        <Section background="white">
+          <SectionHeading
+            title="Approved steel producers"
+            subtitle="We buy direct from primary and secondary TMT manufacturers, so every bar carries its own mill test certificate."
+          />
+          <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-10 gap-y-12 items-center">
+            {brandsList.map((b) => (
+              <li key={b.id}>
+                <Link
+                  href="/brands"
+                  className="block relative h-20 md:h-24 transition-transform duration-300 hover:scale-105"
+                >
                   {b.logo ? (
                     <Image
                       src={b.logo}
-                      alt={`${b.name} Logo`}
+                      alt={b.name}
                       fill
-                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 18vw"
-                      className="object-contain filter drop-shadow-xs transition-transform duration-200 group-hover:scale-105"
+                      sizes="(max-width: 768px) 45vw, 200px"
+                      className="object-contain"
                     />
                   ) : (
-                    <span className="font-mono text-xs font-black text-steel-400">{b.name}</span>
+                    <span className="text-xl font-semibold">{b.name}</span>
                   )}
-                </div>
-              </div>
-              <div className="w-full mt-auto pt-2 border-t border-steel-100/70">
-                <span className="text-sm font-extrabold text-accent block leading-tight tracking-tight">{b.name}</span>
-                <span className="text-[11px] text-steel-500 font-medium mt-1 block">{b.category}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-      {/* 3. Live Stock Promotional & Transparency Section */}
-      <Section background="white" className="border-b border-steel-200">
-        <SectionHeading
-          badge="LIVE INVENTORY TERMINAL"
-          title="Real-Time Salem Yard Stock"
-          subtitle="Check current rebar availability before booking. Every entry corresponds to verified physical inventory in our Salem bays."
-          centered
-        />
-
-        <LiveStockBoard />
-      </Section>
-
-      {/* 4. Product Catalogue Overview */}
-      <Section background="neutral" className="border-b border-steel-200">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 md:mb-12 gap-4">
+        <Section background="field">
           <SectionHeading
-            badge="TMT REINFORCEMENT"
-            title="Standard Construction Diameters"
-            subtitle="Full range of certified rebar sizes from 8 mm ties to 25 mm infrastructure rebars."
-            className="mb-0"
+            title="What is in the yard right now"
+            subtitle="Check stock before you book. Every entry is a physical lot in our Salem bays."
           />
+          <LiveStockBoard />
+        </Section>
 
-          <Button href="/products" variant="primary" size="sm" className="self-start sm:self-auto">
-            <span>View Full Product Catalogue</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Button>
+        <Section background="white" className="pb-0 md:pb-0">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 md:mb-16">
+            <SectionHeading
+              title="Six sizes, one true scale"
+              subtitle="From 8 mm ties to 25 mm column bars, all certified Fe 550D and Fe 500D."
+              className="mb-0 md:mb-0"
+            />
+            <Button href="/tmt-products" variant="secondary" size="lg" className="self-start lg:self-auto">
+              See all products
+            </Button>
+          </div>
+          <SizeLineup products={products} />
+        </Section>
+      </RodTrail>
+
+      <Section background="field">
+        <SectionHeading title="Weighed, certified, delivered" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <LoadSlip sizes={products} />
+          <div className="relative aspect-[4/3] lg:aspect-auto rounded-panel bg-white">
+            <Image
+              src="/images/steel/yard-scale.webp"
+              alt="The weighing scale in the Thirupathi Steels yard, with its steel platform on top"
+              fill
+              sizes="(max-width: 1024px) 90vw, 600px"
+              quality={88}
+              className="object-contain p-6 md:p-10"
+            />
+          </div>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <dl className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
+          {TRUST.map(([title, text]) => (
+            <div key={title}>
+              <dt className="text-lg font-semibold">{title}</dt>
+              <dd className="mt-1.5 leading-relaxed text-steel-700 text-pretty">{text}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </Section>
 
-      {/* 5. Trust Indicators & Business Strengths */}
-      <Section background="white" className="border-b border-steel-200">
-        <SectionHeading
-          badge="THE THIRUPATHI ADVANTAGE"
-          title="Built on Integrity, Accuracy & Reliability"
-          subtitle="Serving structural engineers, building contractors, and individual home builders across Salem since 2011."
-          centered
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-xl bg-neutral border border-steel-200">
-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand flex items-center justify-center mb-4">
-              <Scale className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-accent mb-2">Zero Weight Discrepancies</h3>
-            <p className="text-sm text-steel-600 leading-relaxed">
-              Certified computerized electronic weighbridge on-site in Salem. You receive exact mill tare and gross weight slips on every vehicle dispatch.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-xl bg-neutral border border-steel-200">
-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand flex items-center justify-center mb-4">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-accent mb-2">Mill Test Certificates (MTC)</h3>
-            <p className="text-sm text-steel-600 leading-relaxed">
-              Authentic batch-wise chemical and physical mechanical test reports directly from Tata Tiscon, Suryadev, Agni, and SSI supplied with invoices.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-xl bg-neutral border border-steel-200">
-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand flex items-center justify-center mb-4">
-              <Clock className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-accent mb-2">Dependable Supply Since 2011</h3>
-            <p className="text-sm text-steel-600 leading-relaxed">
-              15+ years of verified business reputation in Salem, Tamil Nadu with direct plant logistics and customer-first service.
-            </p>
-          </div>
-        </div>
-      </Section>
-
-      {/* 6. Contact & WhatsApp Conversion Banner */}
-      <Section background="neutral">
-        <CTASection />
-      </Section>
+      <CTASection />
     </div>
   );
 }

@@ -32,7 +32,7 @@ const config: Config = {
           200: '#D8DEE2',
           300: '#C2CBD1',
           400: '#A7B0B7',     // Approved Secondary
-          500: '#7F8B94',
+          500: '#616E77', // lightest grey that stays readable as text
           600: '#5F6C75',
           700: '#465158',
           800: '#263238',     // Approved Accent Dark Slate
@@ -44,6 +44,7 @@ const config: Config = {
           dark: '#0A0F12',
           light: '#1F2A30',
         },
+        field: '#E9EDEB', // pale mill grey: the page's resting colour
         hazard: {
           DEFAULT: '#FFB000', // Safety yellow: used sparingly for marks and active states
           dark: '#E09A00',
@@ -77,6 +78,7 @@ const config: Config = {
       },
       // Squared corners everywhere; rounded-full is still a full circle for dots and avatars
       borderRadius: {
+        panel: '1.75rem',
         none: '0',
         sm: '1px',
         DEFAULT: '2px',

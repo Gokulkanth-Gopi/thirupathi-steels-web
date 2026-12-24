@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAllBills, createBill } from '@/lib/db/bills';
 import { getAuthenticatedUser, verifyMutationOrigin } from '@/lib/auth';
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, data: bills });
   } catch (error) {
     console.error('API Error in GET /api/bills:', error);
-    return NextResponse.json({ success: false, error: 'Failed to fetch bills' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to fetch bills' }, { status: errorStatus(error) });
   }
 }
 
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, data: bill });
   } catch (error) {
     console.error('API Error in POST /api/bills:', error);
-    return NextResponse.json({ success: false, error: 'Failed to create bill' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Failed to create bill' }, { status: errorStatus(error) });
   }
 }
 

@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextResponse } from 'next/server';
 import { getActiveBrands } from '@/lib/db/content';
 
@@ -11,7 +12,7 @@ export async function GET() {
     console.error('Error fetching public brands:', error);
     return NextResponse.json(
       { success: false, error: 'Failed to fetch brands' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

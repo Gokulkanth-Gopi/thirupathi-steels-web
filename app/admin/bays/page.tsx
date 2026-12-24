@@ -318,7 +318,7 @@ export default function AdminYardBaysPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 Authoritative PostgreSQL Yard Map
               </span>
             </div>
@@ -400,7 +400,7 @@ export default function AdminYardBaysPage() {
                 {totalOccupiedMt.toFixed(2)} <span className="text-base font-sans text-emerald-300">MT</span>
               </div>
             </div>
-            <div className="text-[11px] text-emerald-200 flex items-center gap-1.5">
+            <div className="text-xs text-emerald-200 flex items-center gap-1.5">
               <span>Across {bays.reduce((acc, b) => acc + (b.lots?.length || 0), 0)} active stock lots</span>
             </div>
           </div>
@@ -408,14 +408,14 @@ export default function AdminYardBaysPage() {
           <div className="p-5 rounded-2xl bg-white border border-steel-200/90 shadow-2xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-xs font-bold text-steel-500 uppercase tracking-wider">
               <span>Total Yard Capacity</span>
-              <Scale className="w-4 h-4 text-steel-400" />
+              <Scale className="w-4 h-4 text-steel-500" />
             </div>
             <div className="my-2">
               <div className="text-3xl font-extrabold font-mono text-slate-900">
                 {totalCapacityMt} <span className="text-base font-sans text-steel-500">MT</span>
               </div>
             </div>
-            <div className="text-[11px] text-steel-500 flex items-center gap-1.5">
+            <div className="text-xs text-steel-500 flex items-center gap-1.5">
               <span>{bays.length} Configured database berths</span>
             </div>
           </div>
@@ -449,7 +449,7 @@ export default function AdminYardBaysPage() {
                 <span>Calibrated & Active</span>
               </div>
             </div>
-            <div className="text-[11px] text-steel-500">
+            <div className="text-xs text-steel-500">
               Salem Bypass Weighbridge Sync OK
             </div>
           </div>
@@ -459,7 +459,7 @@ export default function AdminYardBaysPage() {
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-steel-200/90 shadow-2xs">
           {/* Section Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none flex-1">
-            <Filter className="w-3.5 h-3.5 text-steel-400 shrink-0 ml-1 mr-1" />
+            <Filter className="w-3.5 h-3.5 text-steel-500 shrink-0 ml-1 mr-1" />
             {sectionsList.map((sec) => (
               <button
                 key={sec.id}
@@ -477,7 +477,7 @@ export default function AdminYardBaysPage() {
 
           {/* Quick Search */}
           <div className="relative w-full md:w-64">
-            <Search className="w-3.5 h-3.5 text-steel-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-steel-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search bays, sizes, sections..."
@@ -488,7 +488,7 @@ export default function AdminYardBaysPage() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-steel-400 hover:text-steel-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-steel-500 hover:text-steel-600"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -503,7 +503,7 @@ export default function AdminYardBaysPage() {
           <div className="bg-white rounded-2xl border border-steel-200/90 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-steel-700 border-collapse">
-                <thead className="bg-[#f8fafc] text-steel-500 uppercase font-mono font-bold text-[10px] tracking-wider border-b border-steel-200">
+                <thead className="bg-[#f8fafc] text-steel-500 uppercase font-mono font-bold text-xs tracking-wider border-b border-steel-200">
                   <tr>
                     <th className="py-3 px-4 w-12 text-center">#</th>
                     <th className="py-3 px-4">Bay Code / Berth</th>
@@ -520,7 +520,7 @@ export default function AdminYardBaysPage() {
                 <tbody className="divide-y divide-steel-100">
                   {filteredBays.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-12 text-center text-steel-400 font-medium">
+                      <td colSpan={10} className="py-12 text-center text-steel-500 font-medium">
                         No yard bays match your search criteria.
                       </td>
                     </tr>
@@ -553,7 +553,7 @@ export default function AdminYardBaysPage() {
                           className="hover:bg-[#f8fafc]/80 transition-colors group"
                         >
                           {/* Order */}
-                          <td className="py-3.5 px-4 text-center font-mono text-[11px] text-steel-400">
+                          <td className="py-3.5 px-4 text-center font-mono text-xs text-steel-500">
                             {bay.display_order ?? idx + 1}
                           </td>
 
@@ -564,13 +564,13 @@ export default function AdminYardBaysPage() {
                                 {bay.bay_code}
                               </span>
                               {isInactive && (
-                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 uppercase font-mono">
+                                <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 uppercase font-mono">
                                   Maintenance
                                 </span>
                               )}
                             </div>
                             {bay.notes && (
-                              <div className="text-[10px] text-steel-400 font-sans line-clamp-1 max-w-[200px]">
+                              <div className="text-xs text-steel-500 font-sans line-clamp-1 max-w-[200px]">
                                 {bay.notes}
                               </div>
                             )}
@@ -583,7 +583,7 @@ export default function AdminYardBaysPage() {
 
                           {/* Section */}
                           <td className="py-3.5 px-4 text-steel-600 font-medium">
-                            <span className="inline-block px-2 py-0.5 rounded bg-steel-100 text-[11px] font-mono text-steel-700">
+                            <span className="inline-block px-2 py-0.5 rounded bg-steel-100 text-xs font-mono text-steel-700">
                               {bay.section}
                             </span>
                           </td>
@@ -595,13 +595,13 @@ export default function AdminYardBaysPage() {
                                 bay.primary_diameters.map((d) => (
                                   <span
                                     key={d}
-                                    className="text-[10px] font-mono font-bold bg-steel-100 text-steel-700 px-1.5 py-0.5 rounded"
+                                    className="text-xs font-mono font-bold bg-steel-100 text-steel-700 px-1.5 py-0.5 rounded"
                                   >
                                     {d}mm
                                   </span>
                                 ))
                               ) : (
-                                <span className="text-[10px] text-steel-400 italic">All sizes</span>
+                                <span className="text-xs text-steel-500 italic">All sizes</span>
                               )}
                             </div>
                           </td>
@@ -616,7 +616,7 @@ export default function AdminYardBaysPage() {
                             <div className="font-mono font-extrabold text-slate-900">
                               {Number(bay.current_quantity_mt).toFixed(2)} MT
                             </div>
-                            <div className="text-[9px] font-mono text-steel-400">
+                            <div className="text-xs font-mono text-steel-500">
                               {Number(bay.current_quantity_kg).toLocaleString()} kg
                             </div>
                           </td>
@@ -625,7 +625,7 @@ export default function AdminYardBaysPage() {
                           <td className="py-3.5 px-4 text-center">
                             <div className="inline-flex flex-col items-center gap-1 min-w-[70px]">
                               <span
-                                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border uppercase ${badgeColor}`}
+                                className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full border uppercase ${badgeColor}`}
                               >
                                 {bay.occupancy_percent}%
                               </span>
@@ -665,7 +665,7 @@ export default function AdminYardBaysPage() {
                               <button
                                 type="button"
                                 onClick={() => promptDelete(bay)}
-                                className="p-1.5 rounded-lg text-steel-400 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-steel-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                                 title={`Delete ${bay.bay_code} from table and database`}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -733,7 +733,7 @@ export default function AdminYardBaysPage() {
                           {bay.bay_code}
                         </span>
                         {isInactive && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                          <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
                             MAINTENANCE
                           </span>
                         )}
@@ -741,20 +741,20 @@ export default function AdminYardBaysPage() {
                       
                       <div className="flex items-center gap-1.5">
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase ${badgeColor}`}
+                          className={`text-xs font-bold px-2 py-0.5 rounded-full border uppercase ${badgeColor}`}
                         >
                           {bay.status.replace('_', ' ')}
                         </span>
                         <button
                           onClick={() => openEditModal(bay)}
-                          className="p-1 rounded-lg text-steel-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-steel-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
                           title={`Edit ${bay.bay_code}`}
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => promptDelete(bay)}
-                          className="p-1 rounded-lg text-steel-400 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                          className="p-1 rounded-lg text-steel-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                           title={`Delete ${bay.bay_code}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -765,24 +765,24 @@ export default function AdminYardBaysPage() {
                     <h3 className="text-xs font-bold text-steel-700 mt-1 line-clamp-1">
                       {bay.name}
                     </h3>
-                    <div className="text-[10px] text-steel-400 font-mono mt-0.5">
+                    <div className="text-xs text-steel-500 font-mono mt-0.5">
                       {bay.section}
                     </div>
 
                     {/* Designated Diameters */}
                     <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
-                      <span className="text-[10px] font-semibold text-steel-500">Designated:</span>
+                      <span className="text-xs font-semibold text-steel-500">Designated:</span>
                       {bay.primary_diameters && bay.primary_diameters.length > 0 ? (
                         bay.primary_diameters.map((d) => (
                           <span
                             key={d}
-                            className="text-[10px] font-mono font-bold bg-steel-100 text-steel-700 px-1.5 py-0.5 rounded"
+                            className="text-xs font-mono font-bold bg-steel-100 text-steel-700 px-1.5 py-0.5 rounded"
                           >
                             {d}mm
                           </span>
                         ))
                       ) : (
-                        <span className="text-[10px] text-steel-400 italic">All sizes</span>
+                        <span className="text-xs text-steel-500 italic">All sizes</span>
                       )}
                     </div>
 
@@ -790,7 +790,7 @@ export default function AdminYardBaysPage() {
                     <div className="mt-4 space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-mono font-semibold">
                         <span className="text-steel-600">{bay.current_quantity_mt} MT</span>
-                        <span className="text-steel-400">/ {bay.max_capacity_mt} MT ({bay.occupancy_percent}%)</span>
+                        <span className="text-steel-500">/ {bay.max_capacity_mt} MT ({bay.occupancy_percent}%)</span>
                       </div>
                       <div className="w-full bg-steel-100 h-2 rounded-full overflow-hidden">
                         <div
@@ -802,19 +802,19 @@ export default function AdminYardBaysPage() {
 
                     {/* Notes if available */}
                     {bay.notes && (
-                      <div className="mt-2.5 text-[10px] text-steel-500 bg-steel-50 p-2 rounded-lg border border-steel-100 line-clamp-2">
+                      <div className="mt-2.5 text-xs text-steel-500 bg-steel-50 p-2 rounded-lg border border-steel-100 line-clamp-2">
                         <span className="font-semibold text-steel-700">Note:</span> {bay.notes}
                       </div>
                     )}
 
                     {/* Lots Stored in this Bay */}
                     <div className="mt-4 pt-3 border-t border-steel-100 space-y-2">
-                      <div className="text-[10px] font-bold text-steel-400 uppercase tracking-wider font-mono flex items-center justify-between">
+                      <div className="text-xs font-bold text-steel-500 uppercase tracking-wider font-mono flex items-center justify-between">
                         <span>Stored Rebar Lots ({bay.lots?.length || 0})</span>
                       </div>
 
                       {!bay.lots || bay.lots.length === 0 ? (
-                        <div className="p-3 rounded-xl bg-steel-50 text-center text-[11px] text-steel-400 font-medium">
+                        <div className="p-3 rounded-xl bg-steel-50 text-center text-xs text-steel-500 font-medium">
                           Slot available for next trailer dispatch.
                         </div>
                       ) : (
@@ -827,7 +827,7 @@ export default function AdminYardBaysPage() {
                               <div className="font-mono font-bold text-xs text-[#111827]">
                                 {lot.lot_number}
                               </div>
-                              <div className="text-[10px] text-steel-500 flex items-center gap-1">
+                              <div className="text-xs text-steel-500 flex items-center gap-1">
                                 <span className="font-semibold text-emerald-800">{lot.brand_name}</span>
                                 <span>•</span>
                                 <span>{lot.diameter_mm}mm {lot.grade}</span>
@@ -837,7 +837,7 @@ export default function AdminYardBaysPage() {
                               <div className="font-mono font-extrabold text-xs text-slate-900">
                                 {(Number(lot.quantity_kg) / 1000).toFixed(1)} MT
                               </div>
-                              <div className="text-[9px] text-steel-400 font-mono">
+                              <div className="text-xs text-steel-500 font-mono">
                                 {Number(lot.quantity_kg).toLocaleString()} kg
                               </div>
                             </div>
@@ -848,7 +848,7 @@ export default function AdminYardBaysPage() {
                         <button
                           type="button"
                           onClick={() => setLotsModalBay(bay)}
-                          className="w-full text-center text-[11px] font-bold text-emerald-700 hover:underline py-1"
+                          className="w-full text-center text-xs font-bold text-emerald-700 hover:underline py-1"
                         >
                           + View all {bay.lots.length} lots
                         </button>
@@ -901,7 +901,7 @@ export default function AdminYardBaysPage() {
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1 rounded-lg text-steel-400 hover:text-steel-600 hover:bg-steel-50 cursor-pointer"
+                  className="p-1 rounded-lg text-steel-500 hover:text-steel-600 hover:bg-steel-50 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -974,7 +974,7 @@ export default function AdminYardBaysPage() {
                     <label className="text-xs font-bold text-steel-700">
                       Maximum Storage Capacity (MT) *
                     </label>
-                    <span className="text-[11px] font-mono text-steel-500">
+                    <span className="text-xs font-mono text-steel-500">
                       {formData.maxCapacityMt * 1000} kg
                     </span>
                   </div>
@@ -996,7 +996,7 @@ export default function AdminYardBaysPage() {
                           key={cap}
                           type="button"
                           onClick={() => setFormData({ ...formData, maxCapacityMt: cap })}
-                          className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold cursor-pointer transition-colors ${
+                          className={`px-2 py-1 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors ${
                             formData.maxCapacityMt === cap
                               ? 'bg-emerald-700 text-white'
                               : 'bg-steel-100 text-steel-600 hover:bg-steel-200'
@@ -1166,7 +1166,7 @@ export default function AdminYardBaysPage() {
                   {/* List of active lots in this bay */}
                   <div className="max-h-36 overflow-y-auto space-y-1.5 p-2 bg-[#f8fafc] rounded-xl border border-steel-100 text-xs">
                     {bayToDelete.lots.map((lot) => (
-                      <div key={lot.id} className="flex items-center justify-between font-mono text-[11px] p-1.5 bg-white rounded border border-steel-100">
+                      <div key={lot.id} className="flex items-center justify-between font-mono text-xs p-1.5 bg-white rounded border border-steel-100">
                         <span className="font-bold text-slate-800">{lot.lot_number}</span>
                         <span className="text-emerald-800 font-semibold">{(Number(lot.quantity_kg) / 1000).toFixed(1)} MT</span>
                       </div>
@@ -1232,14 +1232,14 @@ export default function AdminYardBaysPage() {
                 </div>
                 <button
                   onClick={() => setLotsModalBay(null)}
-                  className="p-1 rounded-lg text-steel-400 hover:text-steel-600 cursor-pointer"
+                  className="p-1 rounded-lg text-steel-500 hover:text-steel-600 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {!lotsModalBay.lots || lotsModalBay.lots.length === 0 ? (
-                <div className="py-8 text-center text-steel-400 text-xs font-medium">
+                <div className="py-8 text-center text-steel-500 text-xs font-medium">
                   No active stock lots currently assigned to {lotsModalBay.bay_code}.
                 </div>
               ) : (
@@ -1253,7 +1253,7 @@ export default function AdminYardBaysPage() {
                         <div className="font-mono font-bold text-xs text-slate-900">
                           {lot.lot_number}
                         </div>
-                        <div className="text-[11px] text-steel-500 flex items-center gap-1.5 mt-0.5">
+                        <div className="text-xs text-steel-500 flex items-center gap-1.5 mt-0.5">
                           <span className="font-semibold text-emerald-800">{lot.brand_name}</span>
                           <span>•</span>
                           <span>{lot.diameter_mm}mm {lot.grade}</span>
@@ -1263,7 +1263,7 @@ export default function AdminYardBaysPage() {
                         <div className="font-mono font-extrabold text-sm text-slate-900">
                           {(Number(lot.quantity_kg) / 1000).toFixed(2)} MT
                         </div>
-                        <div className="text-[10px] text-steel-400 font-mono">
+                        <div className="text-xs text-steel-500 font-mono">
                           {Number(lot.quantity_kg).toLocaleString()} kg
                         </div>
                       </div>

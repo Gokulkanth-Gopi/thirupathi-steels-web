@@ -92,7 +92,7 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
       {/* Global Search Bar */}
       <div className="flex-1 max-w-md relative">
         <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-          <Search className="w-4 h-4 text-steel-400 absolute left-3.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-steel-500 absolute left-3.5 pointer-events-none" />
           <input
             ref={searchInputRef}
             type="text"
@@ -104,7 +104,7 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
             placeholder="Search lot #, brand, diameter (12mm), bay..."
             className="w-full bg-[#f8fafc] hover:bg-[#f1f5f9] focus:bg-white text-xs text-steel-800 placeholder-steel-400 rounded-full pl-10 pr-16 py-2.5 border border-steel-200/90 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all shadow-2xs"
           />
-          <div className="absolute right-3 flex items-center gap-1 text-[10px] font-mono font-bold text-steel-400 bg-white px-1.5 py-0.5 rounded border border-steel-200 shadow-2xs pointer-events-none">
+          <div className="absolute right-3 flex items-center gap-1 text-xs font-mono font-bold text-steel-500 bg-white px-1.5 py-0.5 rounded border border-steel-200 shadow-2xs pointer-events-none">
             <Command className="w-2.5 h-2.5" />
             <span>K</span>
           </div>
@@ -113,12 +113,12 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
         {/* Search Quick Dropdown */}
         {showSearchDropdown && searchValue.trim() && (
           <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-steel-200 p-2 z-50 animate-saas-in space-y-1">
-            <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase text-steel-400 tracking-wider flex items-center justify-between">
+            <div className="px-3 py-1.5 text-xs font-mono font-bold uppercase text-steel-500 tracking-wider flex items-center justify-between">
               <span>Quick Navigation Results</span>
               <button
                 type="button"
                 onClick={() => setShowSearchDropdown(false)}
-                className="text-steel-400 hover:text-steel-600"
+                className="text-steel-500 hover:text-steel-600"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -176,7 +176,7 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
 
           {showQuickActionMenu && (
             <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-steel-200 p-1.5 z-50 animate-saas-in space-y-1">
-              <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase text-steel-400">
+              <div className="px-3 py-1.5 text-xs font-mono font-bold uppercase text-steel-500">
                 Yard Actions
               </div>
 
@@ -247,7 +247,7 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
             <div className="absolute right-0 mt-2 w-80 sm:w-88 bg-white rounded-2xl shadow-xl border border-steel-200 p-4 z-50 animate-saas-in space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-steel-100">
                 <span className="font-bold text-xs text-steel-900">Live Yard Notifications</span>
-                <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">
+                <span className="text-xs font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">
                   Active
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <div className="font-semibold text-emerald-950">PostgreSQL 18 Connected</div>
-                    <div className="text-[11px] text-emerald-800">
+                    <div className="text-xs text-emerald-800">
                       Authoritative inventory ledger online on port 5432. All dummy records cleared.
                     </div>
                   </div>
@@ -266,7 +266,7 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
                   <Scale className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <div>
                     <div className="font-semibold text-blue-950">Weighbridge Gate 1 Ready</div>
-                    <div className="text-[11px] text-blue-800">
+                    <div className="text-xs text-blue-800">
                       Gross & Tare scale calibrated for new inward deliveries and dispatches.
                     </div>
                   </div>
@@ -292,18 +292,18 @@ export function SaasHeader({ user, onSearchChange, onQuickNewLot }: SaasHeaderPr
               <div className="text-xs font-bold text-steel-900 leading-tight">
                 {user?.fullName || 'Salem Yard Administrator'}
               </div>
-              <div className="text-[10px] text-steel-500 font-mono leading-tight">
+              <div className="text-xs text-steel-500 font-mono leading-tight">
                 {user?.role === 'admin' ? 'Yard Administrator' : 'Dispatch Manager'}
               </div>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-steel-400 hidden sm:block" />
+            <ChevronDown className="w-3.5 h-3.5 text-steel-500 hidden sm:block" />
           </button>
 
           {showProfileMenu && (
             <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-steel-200 p-2 z-50 animate-saas-in space-y-1">
               <div className="px-3 py-2 border-b border-steel-100">
                 <div className="font-bold text-xs text-steel-900">{user?.fullName || 'Salem Yard Admin'}</div>
-                <div className="text-[11px] text-steel-500 font-mono">{user?.username || 'admin'}@thirupathi</div>
+                <div className="text-xs text-steel-500 font-mono">{user?.username || 'admin'}@thirupathi</div>
               </div>
 
               <Link

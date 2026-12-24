@@ -194,7 +194,7 @@ export function SaasDashboardView({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-200 bg-emerald-950/50 w-fit px-2.5 py-1 rounded-full border border-emerald-500/20">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-200 bg-emerald-950/50 w-fit px-2.5 py-1 rounded-full border border-emerald-500/20">
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
             <span>↗ {totalKg} kg verified in yard</span>
           </div>
@@ -216,11 +216,11 @@ export function SaasDashboardView({
 
           <div className="my-3">
             <div className="text-4xl font-extrabold text-[#111827] tracking-tight font-mono">
-              {readyLots} <span className="text-base font-semibold text-steel-400">Lots</span>
+              {readyLots} <span className="text-base font-semibold text-steel-500">Lots</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 w-fit px-2.5 py-1 rounded-full border border-emerald-100">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 w-fit px-2.5 py-1 rounded-full border border-emerald-100">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
             <span>Immediate trailer dispatch</span>
           </div>
@@ -242,11 +242,11 @@ export function SaasDashboardView({
 
           <div className="my-3">
             <div className="text-4xl font-extrabold text-[#111827] tracking-tight font-mono">
-              {billsCount} <span className="text-base font-semibold text-steel-400">Bills</span>
+              {billsCount} <span className="text-base font-semibold text-steel-500">Bills</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 w-fit px-2.5 py-1 rounded-full border border-blue-100">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 w-fit px-2.5 py-1 rounded-full border border-blue-100">
             <FileText className="w-3.5 h-3.5 text-blue-600" />
             <span>100% verified weighbridge</span>
           </div>
@@ -268,13 +268,13 @@ export function SaasDashboardView({
 
           <div className="my-3">
             <div className="text-4xl font-extrabold text-amber-700 tracking-tight font-mono">
-              {lowStock} <span className="text-base font-semibold text-steel-400">Lots</span>
+              {lowStock} <span className="text-base font-semibold text-steel-500">Lots</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 w-fit px-2.5 py-1 rounded-full border border-amber-200">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 w-fit px-2.5 py-1 rounded-full border border-amber-200">
             <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-            <span>≤ 1,500 kg yard threshold</span>
+            <span>At or under the low-stock limit</span>
           </div>
         </Link>
       </div>
@@ -286,9 +286,9 @@ export function SaasDashboardView({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-extrabold text-sm text-[#111827]">Yard Rebar Analytics</h3>
-              <p className="text-[11px] text-steel-500">Live inventory weight distribution by diameter</p>
+              <p className="text-xs text-steel-500">Live inventory weight distribution by diameter</p>
             </div>
-            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+            <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
               {lots.length} Active Lots
             </span>
           </div>
@@ -299,7 +299,7 @@ export function SaasDashboardView({
               <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
                 <div className="relative w-full flex flex-col items-center justify-end h-40">
                   {bar.active && (
-                    <div className="absolute -top-7 z-10 px-2 py-0.5 bg-white text-[10px] font-extrabold font-mono text-[#0c4a3b] rounded-full shadow-md border border-emerald-200 animate-bounce">
+                    <div className="absolute -top-7 z-10 px-2 py-0.5 bg-white text-xs font-extrabold font-mono text-[#0c4a3b] rounded-full shadow-md border border-emerald-200 animate-bounce">
                       {bar.tag}
                     </div>
                   )}
@@ -314,19 +314,19 @@ export function SaasDashboardView({
                         : 'pattern-stripes-light border border-slate-200'
                     }`}
                   >
-                    <div className="opacity-0 group-hover:opacity-100 absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-[9px] font-bold text-white transition-opacity">
+                    <div className="opacity-0 group-hover:opacity-100 absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-xs font-bold text-white transition-opacity">
                       {bar.value.split(' ')[0]}
                     </div>
                   </div>
                 </div>
-                <span className="text-[11px] font-bold text-steel-600 font-mono">
+                <span className="text-xs font-bold text-steel-600 font-mono">
                   {bar.label}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-steel-100 flex items-center justify-between text-[11px] text-steel-500">
+          <div className="pt-3 border-t border-steel-100 flex items-center justify-between text-xs text-steel-500">
             <span>IS 1786 Standard Diameters</span>
             <span className="font-bold text-[#0c4a3b]">{totalMt} MT Total Verified</span>
           </div>
@@ -343,37 +343,37 @@ export function SaasDashboardView({
             <div className="space-y-3">
               {lowStock > 0 ? (
                 <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200">
-                  <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-amber-800 uppercase tracking-wider block">
                     Action Required
                   </span>
                   <h4 className="font-extrabold text-sm text-amber-950 mt-0.5 leading-snug">
                     {lowStock} Lot(s) at Low Stock
                   </h4>
-                  <p className="text-[11px] text-amber-800 mt-1">
-                    Inventory below the 1,500 kg threshold. Replenishment advised.
+                  <p className="text-xs text-amber-800 mt-1">
+                    Inventory at or under the low-stock limit. Replenishment advised.
                   </p>
                 </div>
               ) : readyLots > 0 ? (
                 <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
                     Yard Status
                   </span>
                   <h4 className="font-extrabold text-sm text-emerald-950 mt-0.5 leading-snug">
                     {readyLots} Ready Lots Available
                   </h4>
-                  <p className="text-[11px] text-emerald-800 mt-1">
+                  <p className="text-xs text-emerald-800 mt-1">
                     All rebar bundles verified for immediate customer trailer dispatch.
                   </p>
                 </div>
               ) : (
                 <div className="p-3 bg-steel-50 rounded-2xl border border-steel-100 text-center">
-                  <span className="text-[10px] font-bold text-steel-400 uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-steel-500 uppercase tracking-wider block">
                     Yard Inventory Balance
                   </span>
                   <p className="text-xs text-steel-600 font-semibold mt-1">
                     No active stock lots in yard yet.
                   </p>
-                  <p className="text-[11px] text-steel-400 mt-0.5">
+                  <p className="text-xs text-steel-500 mt-0.5">
                     Record inward delivery using &ldquo;Add Consignment&rdquo;.
                   </p>
                 </div>
@@ -405,10 +405,10 @@ export function SaasDashboardView({
 
             <div className="space-y-2.5">
               {lots.length === 0 ? (
-                <div className="py-8 text-center text-steel-400 text-xs space-y-1">
+                <div className="py-8 text-center text-steel-500 text-xs space-y-1">
                   <Package className="w-8 h-8 text-steel-300 mx-auto" />
                   <p className="font-semibold text-steel-600">No stock lots registered</p>
-                  <p className="text-[11px] text-steel-400">All inventory tables are completely clean.</p>
+                  <p className="text-xs text-steel-500">All inventory tables are completely clean.</p>
                 </div>
               ) : (
                 lots.slice(0, 5).map((item, idx) => {
@@ -429,7 +429,7 @@ export function SaasDashboardView({
                           <div className="text-xs font-bold text-[#111827] leading-tight">
                             {diameter}mm {grade}
                           </div>
-                          <div className="text-[10px] text-steel-500 font-mono mt-0.5">
+                          <div className="text-xs text-steel-500 font-mono mt-0.5">
                             {brand} • {lotNumber}
                           </div>
                         </div>
@@ -447,7 +447,7 @@ export function SaasDashboardView({
           <div className="pt-2 text-right">
             <Link
               href="/admin/live-stock"
-              className="text-[11px] font-bold text-[#0c4a3b] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#0c4a3b] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>View all {lots.length} lots</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -478,17 +478,17 @@ export function SaasDashboardView({
               ].map((member, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-700 to-teal-500 text-white font-bold text-[11px] flex items-center justify-center flex-shrink-0 shadow-xs">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-700 to-teal-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-xs">
                       {member.avatar}
                     </div>
                     <div>
                       <div className="text-xs font-bold text-[#111827]">{member.name}</div>
-                      <div className="text-[10px] text-steel-500 truncate max-w-[200px] sm:max-w-xs">
+                      <div className="text-xs text-steel-500 truncate max-w-[200px] sm:max-w-xs">
                         {member.role}
                       </div>
                     </div>
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${member.color}`}>
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${member.color}`}>
                     {member.status}
                   </span>
                 </div>
@@ -496,7 +496,7 @@ export function SaasDashboardView({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-steel-100 text-[11px] text-steel-500 flex items-center justify-between">
+          <div className="pt-3 border-t border-steel-100 text-xs text-steel-500 flex items-center justify-between">
             <span>2 Authorized Staff Accounts</span>
             <Link href="/admin/movements" className="font-bold text-emerald-800 hover:underline">
               Shift 1 • View Movements ↗
@@ -508,7 +508,7 @@ export function SaasDashboardView({
         <div className="lg:col-span-4 saas-card p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-extrabold text-sm text-[#111827]">Yard Storage Capacity</h3>
-            <Link href="/admin/bays" className="text-[10px] font-mono text-emerald-700 hover:underline font-bold">
+            <Link href="/admin/bays" className="text-xs font-mono text-emerald-700 hover:underline font-bold">
               View Bays Map ↗
             </Link>
           </div>
@@ -540,14 +540,14 @@ export function SaasDashboardView({
                 <span className="text-3xl font-extrabold text-[#111827] font-mono leading-none group-hover:text-emerald-700 transition-colors">
                   {capacityPercent}%
                 </span>
-                <span className="text-[10px] font-semibold text-steel-500 mt-0.5">
+                <span className="text-xs font-semibold text-steel-500 mt-0.5">
                   {totalMt} MT / {totalCapacityMt} MT
                 </span>
               </div>
             </div>
           </Link>
 
-          <div className="flex items-center justify-center gap-4 pt-3 border-t border-steel-100 text-[10px] text-steel-600 font-semibold">
+          <div className="flex items-center justify-center gap-4 pt-3 border-t border-steel-100 text-xs text-steel-600 font-semibold">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#0c4a3b]" />
               <span>In Stock</span>
@@ -584,7 +584,7 @@ export function SaasDashboardView({
             <div className="text-3xl font-black font-mono tracking-wider text-white drop-shadow-md">
               {timeString}
             </div>
-            <div className="text-[10px] text-emerald-300/80 font-mono mt-1">
+            <div className="text-xs text-emerald-300/80 font-mono mt-1">
               Active Session • Gate 1
             </div>
           </div>
@@ -592,6 +592,7 @@ export function SaasDashboardView({
           <div className="relative z-10 flex items-center justify-center gap-3 pt-2">
             <button
               onClick={() => setIsClockRunning(!isClockRunning)}
+              aria-label={isClockRunning ? 'Pause session clock' : 'Start session clock'}
               className="w-9 h-9 rounded-full bg-white text-[#042017] flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               {isClockRunning ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}

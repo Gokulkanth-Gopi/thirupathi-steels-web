@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
@@ -67,7 +68,8 @@ export async function GET(
       headers: {
         'Content-Type': doc.mime_type,
         'Content-Length': fileBuffer.length.toString(),
-        'Content-Disposition': `inline; filename="${safeOriginalName}"`,
+        // Headers only carry Latin letters, so Tamil file names go in the encoded form.
+        'Content-Disposition': `inline; filename="${safeOriginalName.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(safeOriginalName)}`,
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'private, no-store, max-age=0, must-revalidate',
         'Pragma': 'no-cache',
@@ -77,7 +79,7 @@ export async function GET(
     console.error('Error serving private document:', err);
     return NextResponse.json(
       { success: false, error: 'Failed to retrieve document' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }
@@ -124,7 +126,7 @@ export async function DELETE(
     console.error('Error deleting document:', err);
     return NextResponse.json(
       { success: false, error: 'Failed to delete document' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }

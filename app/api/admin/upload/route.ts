@@ -1,8 +1,10 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import sharp from 'sharp';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +17,8 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/gif',
   'image/avif',
 ]);
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // same limit as bill documents
 
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif', '.avif']);
 
@@ -39,6 +43,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { success: false, error: 'Image is larger than 10 MB. Please choose a smaller one.' },
+        { status: 413 }
+      );
+    }
+
     // Validate mime type
     const mimeType = file.type.toLowerCase();
     const originalName = file.name || 'image.png';
@@ -50,6 +61,15 @@ export async function POST(request: NextRequest) {
           success: false,
           error: `Invalid file format: ${mimeType || ext}. Allowed: JPG, PNG, WebP, SVG, GIF, AVIF.`,
         },
+        { status: 400 }
+      );
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const isImage = await sharp(buffer).metadata().then(() => true, () => false);
+    if (!isImage) {
+      return NextResponse.json(
+        { success: false, error: 'This file is damaged or is not a real image.' },
         { status: 400 }
       );
     }
@@ -74,7 +94,6 @@ export async function POST(request: NextRequest) {
     const filePath = path.join(uploadDir, finalFilename);
 
     // Write file buffer to disk
-    const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(filePath, buffer);
 
     const publicUrl = `/uploads/${safeFolder}/${finalFilename}`;
@@ -90,7 +109,7 @@ export async function POST(request: NextRequest) {
     console.error('File upload error:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'File upload failed' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

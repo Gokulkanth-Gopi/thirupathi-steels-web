@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getAllStockMovements } from '@/lib/db/stock';
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching stock movements:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to retrieve stock movements' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

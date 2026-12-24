@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getPublicStockLots,
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest) {
     console.error('API Error in GET /api/stock:', error?.message || error);
     return NextResponse.json(
       { success: false, error: 'Failed to retrieve live stock data' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -113,7 +114,7 @@ export async function POST(request: NextRequest) {
     console.error('API Error in POST /api/stock:', error?.message || error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to create stock lot' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -1,14 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
-    --font-display: 'Barlow Condensed', Impact, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    /* the --face-* families are self-hosted by next/font in app/layout.tsx */
+    --font-sans: var(--face-sans), system-ui, -apple-system, sans-serif;
+    --font-display: var(--face-display), Impact, sans-serif;
+    --font-mono: var(--face-mono), monospace;
     --color-primary: #008C84;
     --color-secondary: #A7B0B7;
     --color-accent: #263238;
@@ -26,7 +25,14 @@
     letter-spacing: 0.01em;
     line-height: 1.04;
   }
-  h1 { font-size-adjust: 0.62; }
+  /* The public site speaks quietly: sentence case in the text face. The condensed face is kept for the shop name. */
+  #main h1, #main h2, #main h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
 
   body {
     background-color: #F5F7F7;
@@ -101,6 +107,22 @@
 }
 
 @layer utilities {
+  /* Long steel slides in from the side it runs off, tied to the scroll. Stays put where that is unsupported. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .steel-in {
+        animation: steel-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+  @keyframes steel-in {
+    from {
+      translate: 34% 0;
+    }
+  }
+
   .subtle-grid {
     background-image:
       linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
@@ -202,23 +224,21 @@
     }
   }
 
+  /* "backwards", not "forwards": a finished transform animation would trap pop-ups inside the page area */
   .animate-saas-in {
-    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .animate-saas-in-delay-1 {
-    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
-    opacity: 0;
+    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
   }
 
   .animate-saas-in-delay-2 {
-    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
-    opacity: 0;
+    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards;
   }
 
   .animate-saas-in-delay-3 {
-    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
-    opacity: 0;
+    animation: saasFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.24s backwards;
   }
 
   /* Subtle pulsing radar for live terminal */
@@ -235,5 +255,75 @@
 
   .animate-saas-pulse {
     animation: saasPulseSlow 2.5s infinite ease-in-out;
+  }
+}
+
+/* Homepage loading screen: bars drop into a bundle, the tie closes, light runs across until the yard is ready */
+.yard-loader {
+  /* if the script never arrives, get out of the way */
+  animation: yard-leave 0.4s 12s forwards;
+}
+.yard-bar {
+  animation: yard-drop 0.42s cubic-bezier(0.5, 0, 0.9, 0.6) var(--land) backwards;
+}
+/* one moving layer: a light per bar held the 3D yard back by half a second */
+.yard-glint {
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.65) 50%, transparent 80%);
+  animation: yard-glint 1.5s ease-in-out 1.7s infinite backwards;
+}
+.yard-tie {
+  animation: yard-tie 0.3s cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+@keyframes yard-drop {
+  from {
+    transform: translateY(-85vh) rotate(-40deg);
+  }
+}
+@keyframes yard-tie {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes yard-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  70%,
+  to {
+    transform: translateX(200%);
+  }
+}
+@keyframes yard-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-return {
+    animation: header-return 0.45s cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+@keyframes header-return {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* Photographs ease back into their frame as they scroll into view */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .settle-in {
+      animation: settle-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+@keyframes settle-in {
+  from {
+    transform: scale(1.14);
   }
 }

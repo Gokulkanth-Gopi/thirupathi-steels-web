@@ -176,7 +176,8 @@ export default function AdminSettingsPage() {
       const [lotsRes, billsRes, movementsRes, baysRes] = await Promise.all([
         fetch('/api/stock', { cache: 'no-store' }),
         fetch('/api/admin/bills', { cache: 'no-store' }),
-        fetch('/api/admin/movements', { cache: 'no-store' }),
+        // the API returns 100 rows unless asked for more; a backup needs them all
+        fetch('/api/admin/movements?limit=1000000', { cache: 'no-store' }),
         fetch('/api/admin/bays', { cache: 'no-store' }),
       ]);
 
@@ -244,7 +245,7 @@ export default function AdminSettingsPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                 System Diagnostics & Settings
               </span>
             </div>
@@ -304,43 +305,43 @@ export default function AdminSettingsPage() {
           {/* Table Counts Matrix */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="p-4 rounded-xl bg-[#f8fafc] border border-steel-100">
-              <div className="text-[10px] font-mono font-bold text-steel-400 uppercase">
+              <div className="text-xs font-mono font-bold text-steel-500 uppercase">
                 Stock Lots
               </div>
               <div className="text-2xl font-extrabold text-slate-900 font-mono mt-1">
                 {stats?.tables?.stock_lots ?? '...'}
               </div>
-              <div className="text-[10px] text-steel-500 mt-0.5">Physical lots in yard</div>
+              <div className="text-xs text-steel-500 mt-0.5">Physical lots in yard</div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#f8fafc] border border-steel-100">
-              <div className="text-[10px] font-mono font-bold text-steel-400 uppercase">
+              <div className="text-xs font-mono font-bold text-steel-500 uppercase">
                 Movement Audits
               </div>
               <div className="text-2xl font-extrabold text-slate-900 font-mono mt-1">
                 {stats?.tables?.stock_movements ?? '...'}
               </div>
-              <div className="text-[10px] text-steel-500 mt-0.5">Immutable audit events</div>
+              <div className="text-xs text-steel-500 mt-0.5">Immutable audit events</div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#f8fafc] border border-steel-100">
-              <div className="text-[10px] font-mono font-bold text-steel-400 uppercase">
+              <div className="text-xs font-mono font-bold text-steel-500 uppercase">
                 Yard Bays
               </div>
               <div className="text-2xl font-extrabold text-slate-900 font-mono mt-1">
                 {stats?.tables?.yard_bays ?? '...'}
               </div>
-              <div className="text-[10px] text-steel-500 mt-0.5">Active stacking berths</div>
+              <div className="text-xs text-steel-500 mt-0.5">Active stacking berths</div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#f8fafc] border border-steel-100">
-              <div className="text-[10px] font-mono font-bold text-steel-400 uppercase">
+              <div className="text-xs font-mono font-bold text-steel-500 uppercase">
                 Total Yard Weight
               </div>
               <div className="text-2xl font-extrabold text-emerald-800 font-mono mt-1">
                 {stats?.totalTonnageMt ? `${stats.totalTonnageMt} MT` : '...'}
               </div>
-              <div className="text-[10px] text-steel-500 mt-0.5">
+              <div className="text-xs text-steel-500 mt-0.5">
                 {stats?.totalKg ? `${stats.totalKg.toLocaleString()} kg` : '...'}
               </div>
             </div>
@@ -392,25 +393,25 @@ export default function AdminSettingsPage() {
             <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-steel-100 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">Facility / Yard Name</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
                   ACTIVE
                 </span>
               </div>
               <div className="text-sm font-extrabold text-accent">{activeSettings.yard_name}</div>
-              <p className="text-[11px] text-steel-500">{activeSettings.yard_location}</p>
+              <p className="text-xs text-steel-500">{activeSettings.yard_location}</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-steel-100 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">Low Stock Alert Threshold</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold">
                   SAFETY BUFFER
                 </span>
               </div>
               <div className="text-sm font-extrabold text-amber-900 font-mono">
                 {activeSettings.low_stock_threshold_kg.toLocaleString()} kg ({Number(activeSettings.low_stock_threshold_kg / 1000).toFixed(2)} MT)
               </div>
-              <p className="text-[11px] text-steel-500">
+              <p className="text-xs text-steel-500">
                 Lots at or below this tonnage trigger immediate yellow badge re-order warnings.
               </p>
             </div>
@@ -418,7 +419,7 @@ export default function AdminSettingsPage() {
             <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-steel-100 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">Weighbridge Gate Calibration</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
                   {activeSettings.weighbridge_status}
                 </span>
               </div>
@@ -426,7 +427,7 @@ export default function AdminSettingsPage() {
                 <Scale className="w-3.5 h-3.5 text-emerald-600" />
                 <span>{activeSettings.weighbridge_gate}</span>
               </div>
-              <p className="text-[11px] text-steel-500">
+              <p className="text-xs text-steel-500">
                 Synchronized with computerized tare/gross slips printed for commercial invoices.
               </p>
             </div>
@@ -434,7 +435,7 @@ export default function AdminSettingsPage() {
             <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-steel-100 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">Yard Operating Schedule</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">
                   DISPATCH HOURS
                 </span>
               </div>
@@ -442,7 +443,7 @@ export default function AdminSettingsPage() {
                 <Clock className="w-3.5 h-3.5 text-blue-600" />
                 <span>{activeSettings.operating_hours}</span>
               </div>
-              <p className="text-[11px] text-steel-500">
+              <p className="text-xs text-steel-500">
                 Official gantry crane and trailer loading hours.
               </p>
             </div>
@@ -450,7 +451,7 @@ export default function AdminSettingsPage() {
             <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-steel-100 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">Contact & Dispatch Desks</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
                   GSTIN: {activeSettings.gstin}
                 </span>
               </div>
@@ -464,7 +465,7 @@ export default function AdminSettingsPage() {
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-steel-500">
+              <p className="text-xs text-steel-500">
                 WhatsApp Desk: +{activeSettings.whatsapp_number}
               </p>
             </div>
@@ -472,14 +473,14 @@ export default function AdminSettingsPage() {
             <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-steel-100 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">Storage Precision Standard</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">
                   NUMERIC(14, 3)
                 </span>
               </div>
               <div className="text-xs font-bold text-slate-900">
                 Unit: {activeSettings.unit_of_storage}
               </div>
-              <p className="text-[11px] text-steel-500">
+              <p className="text-xs text-steel-500">
                 Exact mill tare and gross measurement stored strictly in kilograms without floating-point error.
               </p>
             </div>
@@ -490,7 +491,7 @@ export default function AdminSettingsPage() {
             <Warehouse className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold">Dispatch & Logistics Notes:</span>
-              <p className="text-[11px] text-emerald-900/90 mt-0.5 leading-relaxed">
+              <p className="text-xs text-emerald-900/90 mt-0.5 leading-relaxed">
                 {activeSettings.dispatch_notes}
               </p>
             </div>
@@ -521,10 +522,10 @@ export default function AdminSettingsPage() {
                 </div>
                 <div>
                   <div className="font-bold text-xs text-slate-900">Salem Yard Administrator</div>
-                  <div className="text-[11px] text-steel-500 font-mono">admin@thirupathisteels.com</div>
+                  <div className="text-xs text-steel-500 font-mono">admin@thirupathisteels.com</div>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                 ROLE: ADMIN
               </span>
             </div>
@@ -536,10 +537,10 @@ export default function AdminSettingsPage() {
                 </div>
                 <div>
                   <div className="font-bold text-xs text-slate-900">Salem Yard Dispatch Manager</div>
-                  <div className="text-[11px] text-steel-500 font-mono">yardmanager@thirupathisteels.com</div>
+                  <div className="text-xs text-steel-500 font-mono">yardmanager@thirupathisteels.com</div>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                 ROLE: YARD_MANAGER
               </span>
             </div>
@@ -561,7 +562,7 @@ export default function AdminSettingsPage() {
               <div className="mb-5">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                     Configuration Modal
                   </span>
                 </div>
@@ -670,12 +671,12 @@ export default function AdminSettingsPage() {
                       type="number"
                       required
                       min="1"
-                      step="50"
+                      step="1"
                       value={formData.low_stock_threshold_kg}
                       onChange={(e) => setFormData({ ...formData, low_stock_threshold_kg: Number(e.target.value) })}
                       className="w-full px-3 py-2 text-xs font-mono font-bold rounded-xl border border-steel-200 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"
                     />
-                    <span className="text-[10px] text-steel-400 mt-0.5 block">
+                    <span className="text-xs text-steel-500 mt-0.5 block">
                       Current: {(formData.low_stock_threshold_kg / 1000).toFixed(2)} MT threshold
                     </span>
                   </div>

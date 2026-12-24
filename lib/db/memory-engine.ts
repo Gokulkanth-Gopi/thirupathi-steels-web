@@ -23,15 +23,16 @@ function calculateStockStatus(quantityKg: number): 'out_of_stock' | 'low_stock' 
   return 'in_stock';
 }
 
-let memoryPoolInstance: Pool | null = null;
+// On globalThis because next dev loads this file once for pages and again for API routes; both must see one database.
+const shared = globalThis as { devMemoryPool?: Pool };
 
 /**
  * Initializes and returns a singleton in-memory PostgreSQL pool
  * running the full normalized schema (001 + 002) and baseline seed data.
  */
 export function getDevMemoryPool(): Pool {
-  if (memoryPoolInstance) {
-    return memoryPoolInstance;
+  if (shared.devMemoryPool) {
+    return shared.devMemoryPool;
   }
 
   console.log('⚡ [PostgreSQL Engine]: Initializing in-memory PostgreSQL engine for local development...');
@@ -66,6 +67,13 @@ export function getDevMemoryPool(): Pool {
       if (val === null || val === undefined) return null;
       return Math.round(Number(val));
     },
+  });
+
+  db.public.registerFunction({
+    name: 'trim',
+    args: [DataType.text],
+    returns: DataType.text,
+    implementation: (val: string) => val?.trim(),
   });
 
   try {
@@ -150,6 +158,9 @@ export function getDevMemoryPool(): Pool {
       ('d-25mm', 25, 3.850, 'Heavy civil infrastructure & high-rise cores', TRUE, 6);
     `);
 
+    // Every public page reads the shop's phones and hours from here
+    db.public.none(fs.readFileSync(path.resolve(process.cwd(), 'db/migrations/006_yard_settings_schema.sql'), 'utf8'));
+
     // 5. Seed Admin Users
     const pwdHash = hashPassword('SalemYard@2026!');
     db.public.none(`
@@ -165,6 +176,6 @@ export function getDevMemoryPool(): Pool {
 
   const pg = db.adapters.createPg();
   const pool = new pg.Pool() as unknown as Pool;
-  memoryPoolInstance = pool;
+  shared.devMemoryPool = pool;
   return pool;
 }

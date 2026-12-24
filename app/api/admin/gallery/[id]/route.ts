@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/lib/auth';
 import { getGalleryImageById, updateGalleryImage, deleteGalleryImage } from '@/lib/db/content';
@@ -28,7 +29,7 @@ export async function GET(
     console.error('Error fetching gallery image:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to fetch gallery image' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -49,6 +50,13 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
+    if (body.image_url && !/^(\/|https:\/\/)/.test(body.image_url.trim())) {
+      return NextResponse.json(
+        { success: false, error: 'Image URL must start with / or https://' },
+        { status: 400 }
+      );
+    }
+
     const updated = await updateGalleryImage(id, {
       title: body.title?.trim(),
       category: body.category?.trim(),
@@ -63,7 +71,7 @@ export async function PUT(
     console.error('Error updating gallery image:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to update gallery image' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -82,6 +90,7 @@ export async function DELETE(
     }
 
     const { id } = await params;
+    if (!(await getGalleryImageById(id))) throw new Error('This item was not found');
     await deleteGalleryImage(id);
 
     return NextResponse.json({ success: true, message: `Gallery image ${id} deleted successfully` });
@@ -89,7 +98,7 @@ export async function DELETE(
     console.error('Error deleting gallery image:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to delete gallery image' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

@@ -1,3 +1,6 @@
+import { errorStatus } from '@/lib/api-error';
+import { revalidateTag } from 'next/cache';
+import { CONTACT_TAG } from '@/lib/business';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, verifyMutationOrigin } from '@/lib/auth';
 import { getYardSettings, updateYardSettings } from '@/lib/db/settings';
@@ -30,7 +33,7 @@ export async function GET(request: NextRequest) {
     console.error('Error retrieving yard settings:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to retrieve yard settings' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }
@@ -121,6 +124,7 @@ export async function PUT(request: NextRequest) {
     }
 
     const updatedSettings = await updateYardSettings(updates);
+    revalidateTag(CONTACT_TAG, { expire: 0 }); // the public site shows these phones, hours and address
 
     return NextResponse.json({
       success: true,
@@ -131,7 +135,7 @@ export async function PUT(request: NextRequest) {
     console.error('Error updating yard settings:', error);
     return NextResponse.json(
       { success: false, error: error?.message || 'Failed to update yard settings' },
-      { status: 500 }
+      { status: errorStatus(error) }
     );
   }
 }

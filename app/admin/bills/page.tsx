@@ -95,7 +95,7 @@ function AdminBillsContent() {
     return (
       <div className="min-h-screen bg-steel-50 flex items-center justify-center p-4">
         <div className="text-center space-y-2">
-          <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+          <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
           <p className="text-sm font-semibold text-accent">Verifying Staff Credentials...</p>
         </div>
       </div>
@@ -108,7 +108,7 @@ function AdminBillsContent() {
         {/* Top Header & New Inward Bill Button */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-brand uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-brand-600 uppercase tracking-wider mb-1">
               <FileText className="w-4 h-4" />
               <span>Commercial & Consignment Audit</span>
             </div>
@@ -228,7 +228,7 @@ function AdminBillsContent() {
         {/* Filter & Search Bar */}
         <div className="bg-white p-4 rounded-xl border border-steel-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-steel-400" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-steel-500" />
             <input
               type="text"
               placeholder="Search by Bill #, Supplier, Vehicle #, or Lot #..."
@@ -258,7 +258,7 @@ function AdminBillsContent() {
                 onClick={() => setPaymentFilter(f.id)}
                 className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   paymentFilter === f.id
-                    ? 'bg-brand text-white shadow-2xs'
+                    ? 'bg-brand-600 text-white shadow-2xs'
                     : 'bg-steel-100 text-steel-600 hover:bg-steel-200'
                 }`}
               >
@@ -273,7 +273,7 @@ function AdminBillsContent() {
                 loadBillsData();
               }}
               title="Refresh bills list"
-              className="p-1.5 text-steel-600 hover:text-brand bg-steel-100 hover:bg-steel-200 rounded-lg transition-colors cursor-pointer ml-1"
+              className="p-1.5 text-steel-600 hover:text-brand-600 bg-steel-100 hover:bg-steel-200 rounded-lg transition-colors cursor-pointer ml-1"
             >
               <RefreshCw className={`w-4 h-4 ${loadingBills ? 'animate-spin' : ''}`} />
             </button>
@@ -284,12 +284,12 @@ function AdminBillsContent() {
         <div className="bg-white rounded-xl border border-steel-200 shadow-2xs overflow-hidden">
           {loadingBills ? (
             <div className="p-12 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+              <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
               <p className="text-xs font-semibold text-steel-600">Loading bills and documents...</p>
             </div>
           ) : bills.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <FileText className="w-12 h-12 text-steel-400 mx-auto" />
+              <FileText className="w-12 h-12 text-steel-500 mx-auto" />
               <h3 className="text-sm font-bold text-accent">No Consignment Bills Found</h3>
               <p className="text-xs text-steel-500 max-w-sm mx-auto">
                 No bills matched your search query. Record a new inward bill to start tracking supplier invoices and attached documents.
@@ -308,7 +308,7 @@ function AdminBillsContent() {
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-steel-50/80 border-b border-steel-200 text-steel-500 font-bold uppercase tracking-wider text-[11px]">
+                    <tr className="bg-steel-50/80 border-b border-steel-200 text-steel-500 font-bold uppercase tracking-wider text-xs">
                       <th className="py-3 px-4">Invoice / Bill #</th>
                       <th className="py-3 px-4">Supplier & Vehicle</th>
                       <th className="py-3 px-4">Steel Spec & Lot</th>
@@ -326,12 +326,12 @@ function AdminBillsContent() {
                         <td className="py-3 px-4">
                           <Link
                             href={`/admin/bills/${bill.id}`}
-                            className="font-mono font-bold text-brand hover:underline block"
+                            className="font-mono font-bold text-brand-600 hover:underline block"
                           >
                             {bill.bill_number}
                           </Link>
-                          <span className="text-[11px] text-steel-500 flex items-center gap-1 mt-0.5">
-                            <Calendar className="w-3 h-3 text-steel-400" />
+                          <span className="text-xs text-steel-500 flex items-center gap-1 mt-0.5">
+                            <Calendar className="w-3 h-3 text-steel-500" />
                             <span>{bill.bill_date}</span>
                           </span>
                         </td>
@@ -342,8 +342,8 @@ function AdminBillsContent() {
                             {bill.supplier}
                           </div>
                           {bill.vehicle_no && (
-                            <div className="text-[11px] text-steel-500 font-mono flex items-center gap-1 mt-0.5">
-                              <Truck className="w-3 h-3 text-steel-400" />
+                            <div className="text-xs text-steel-500 font-mono flex items-center gap-1 mt-0.5">
+                              <Truck className="w-3 h-3 text-steel-500" />
                               <span>{bill.vehicle_no}</span>
                             </div>
                           )}
@@ -355,7 +355,7 @@ function AdminBillsContent() {
                             {bill.brand_name || 'TMT Steel'} • {bill.diameter_mm ? `${bill.diameter_mm} mm` : 'Rebar'}
                           </div>
                           {bill.lot_number && (
-                            <div className="text-[10px] font-mono text-steel-500 mt-0.5 truncate max-w-[150px]">
+                            <div className="text-xs font-mono text-steel-500 mt-0.5 truncate max-w-[150px]">
                               {bill.lot_number}
                             </div>
                           )}
@@ -366,7 +366,7 @@ function AdminBillsContent() {
                           <div className="font-mono font-bold text-accent">
                             {(bill.quantity_kg / 1000.0).toFixed(3)} MT
                           </div>
-                          <div className="text-[10px] font-mono text-steel-500">
+                          <div className="text-xs font-mono text-steel-500">
                             {bill.quantity_kg.toLocaleString('en-IN')} kg
                           </div>
                         </td>
@@ -377,7 +377,7 @@ function AdminBillsContent() {
                             ₹{bill.total_amount ? bill.total_amount.toLocaleString('en-IN') : '0'}
                           </div>
                           {bill.rate_per_kg && (
-                            <div className="text-[10px] font-mono text-steel-500">
+                            <div className="text-xs font-mono text-steel-500">
                               @ ₹{bill.rate_per_kg}/kg
                             </div>
                           )}
@@ -386,7 +386,7 @@ function AdminBillsContent() {
                         {/* Payment Status Pill */}
                         <td className="py-3 px-4 text-center">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
                               bill.payment_status === 'paid'
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : bill.payment_status === 'partially_paid'
@@ -401,7 +401,7 @@ function AdminBillsContent() {
                         {/* Attached Documents Count */}
                         <td className="py-3 px-4 text-center">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                               bill.document_count > 0
                                 ? 'bg-sky-50 text-sky-700 border border-sky-200'
                                 : 'bg-steel-100 text-steel-500'
@@ -416,7 +416,7 @@ function AdminBillsContent() {
                         <td className="py-3 px-4 text-right">
                           <Link
                             href={`/admin/bills/${bill.id}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-dark px-2.5 py-1 rounded-md hover:bg-brand/10 transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-dark px-2.5 py-1 rounded-md hover:bg-brand/10 transition-colors"
                           >
                             <span>Details</span>
                             <ArrowRight className="w-3 h-3" />
@@ -435,12 +435,12 @@ function AdminBillsContent() {
                     <div className="flex items-center justify-between">
                       <Link
                         href={`/admin/bills/${bill.id}`}
-                        className="font-mono font-bold text-brand text-sm hover:underline"
+                        className="font-mono font-bold text-brand-600 text-sm hover:underline"
                       >
                         {bill.bill_number}
                       </Link>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
                           bill.payment_status === 'paid'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -456,25 +456,25 @@ function AdminBillsContent() {
 
                     <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-steel-100">
                       <div>
-                        <span className="text-[10px] text-steel-500 uppercase block">Specification</span>
+                        <span className="text-xs text-steel-500 uppercase block">Specification</span>
                         <span className="font-bold text-accent">
                           {bill.brand_name} {bill.diameter_mm}mm
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-steel-500 uppercase block">Inward Volume</span>
+                        <span className="text-xs text-steel-500 uppercase block">Inward Volume</span>
                         <span className="font-mono font-bold text-accent">
                           {(bill.quantity_kg / 1000.0).toFixed(3)} MT
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-steel-500 uppercase block">Total Spend</span>
+                        <span className="text-xs text-steel-500 uppercase block">Total Spend</span>
                         <span className="font-mono font-bold text-accent">
                           ₹{bill.total_amount?.toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-steel-500 uppercase block">Attached Docs</span>
+                        <span className="text-xs text-steel-500 uppercase block">Attached Docs</span>
                         <span className="inline-flex items-center gap-1 font-semibold text-sky-700">
                           <Paperclip className="w-3 h-3" />
                           <span>{bill.document_count} Files</span>
@@ -483,10 +483,10 @@ function AdminBillsContent() {
                     </div>
 
                     <div className="pt-2 flex items-center justify-between">
-                      <span className="text-[11px] text-steel-500 font-mono">Date: {bill.bill_date}</span>
+                      <span className="text-xs text-steel-500 font-mono">Date: {bill.bill_date}</span>
                       <Link
                         href={`/admin/bills/${bill.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-brand bg-brand/10 px-3 py-1 rounded-lg"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 bg-brand/10 px-3 py-1 rounded-lg"
                       >
                         <span>View Details & Docs</span>
                         <ArrowRight className="w-3 h-3" />
@@ -518,7 +518,7 @@ export default function AdminBillsPage() {
       fallback={
         <div className="min-h-screen bg-steel-50 flex items-center justify-center p-4">
           <div className="text-center space-y-2">
-            <RefreshCw className="w-8 h-8 animate-spin text-brand mx-auto" />
+            <RefreshCw className="w-8 h-8 animate-spin text-brand-600 mx-auto" />
             <p className="text-sm font-semibold text-accent">Loading Inward Bills & Documents...</p>
           </div>
         </div>

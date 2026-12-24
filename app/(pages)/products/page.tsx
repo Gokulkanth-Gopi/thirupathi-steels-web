@@ -9,7 +9,6 @@ import { CTASection } from '@/components/ui/CTASection';
 import { Button } from '@/components/ui/Button';
 import { SUPPORTED_PRODUCTS, ProductCatalogueItem } from '@/lib/constants/products';
 import { getActiveDiameters } from '@/lib/db/content';
-import { ArrowRight, Info } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,12 +28,18 @@ export default async function ProductsPage() {
       productsList = dbDiameters.map((d) => {
         const existingStatic = SUPPORTED_PRODUCTS.find((p) => p.diameterMm === d.diameter_mm);
         const grades = d.standard_grades
-          ? d.standard_grades.split(',').map((s) => s.trim()).filter(Boolean)
+          ? d.standard_grades
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
           : ['Fe 550D', 'Fe 500D'];
 
         const apps = d.key_applications
           ? typeof d.key_applications === 'string'
-            ? d.key_applications.split(',').map((s) => s.trim()).filter(Boolean)
+            ? d.key_applications
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean)
             : d.key_applications
           : existingStatic?.keyApplications || ['Structural RCC framing', 'Load bearing elements'];
 
@@ -61,39 +66,21 @@ export default async function ProductsPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Page Hero */}
       <PageHero
-        badge="TMT REINFORCEMENT STEEL"
-        title="Comprehensive TMT Rebar Product Catalogue"
-        description="Supplying standard certified construction rebar diameters from 8 mm ties to 25 mm infrastructure bars for residential and commercial RCC framing in Salem, Tamil Nadu."
-        breadcrumbCurrent="TMT Products"
-      />
+        title="TMT bars from 8 to 25 mm"
+        description="Certified Fe 550D and Fe 500D reinforcement steel for homes, commercial buildings and infrastructure in Salem, Tamil Nadu."
+        picture="ends"
+      >
+        <Button href="/live-stock" variant="secondary" size="lg">
+          See live yard stock
+        </Button>
+      </PageHero>
 
-      {/* Catalogue Notice Strip */}
-      <div className="bg-brand-50 border-b border-brand-200 py-3 text-xs text-brand-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-brand flex-shrink-0" />
-            <span>
-              <strong>Note on Availability:</strong> Diameters listed below reflect our standard product catalogue. For real-time physical inventory, please refer to the Live Stock terminal.
-            </span>
-          </div>
-
-          <Button href="/live-stock" variant="primary" size="sm" className="text-xs py-1">
-            <span>View Live Yard Stock</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Product Cards Grid: Dynamic from Database */}
-      <Section background="white" className="border-b border-steel-200">
+      <Section background="white" className="lg:pt-40">
         <SectionHeading
-          badge="SUPPORTED REBAR SIZES"
-          title="All Confirmed TMT Diameters"
-          subtitle="Click on any product to review standard grades, unit weight specifications, and check live yard availability."
+          title="Pick your size"
+          subtitle="The bars are drawn at one scale, so what you see is how they compare. Stock changes daily; check the live yard list before you book."
         />
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {productsList.map((product) => (
             <ProductCard key={product.id} product={product} />
@@ -101,59 +88,51 @@ export default async function ProductsPage() {
         </div>
       </Section>
 
-      {/* Technical Rebar Specifications Table: Dynamic from Database */}
-      <Section background="neutral" className="border-b border-steel-200">
+      <Section background="field">
         <SectionHeading
-          badge="TECHNICAL REFERENCE"
-          title="Standard Nominal Weight & Dimension Tolerances"
-          subtitle="As per Bureau of Indian Standards (BIS 1786 : 2008) guidelines for high-strength deformed steel bars."
+          title="Weights and tolerances"
+          subtitle="As per BIS 1786 : 2008 for high-strength deformed steel bars."
         />
-
-        <div className="rounded-xl border border-steel-200 bg-white overflow-hidden shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-steel-700">
-              <thead className="bg-neutral text-xs uppercase tracking-wider text-accent font-bold border-b border-steel-200">
-                <tr>
-                  <th scope="col" className="px-5 py-3.5">Bar Diameter</th>
-                  <th scope="col" className="px-5 py-3.5">Standard Nominal Weight</th>
-                  <th scope="col" className="px-5 py-3.5">Permissible Tolerance</th>
-                  <th scope="col" className="px-5 py-3.5">Standard Length</th>
-                  <th scope="col" className="px-5 py-3.5">Primary Application</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-steel-200/80">
-                {productsList.map((prod) => (
-                  <tr key={prod.id} className="hover:bg-brand-50/30 transition-colors">
-                    <td className="px-5 py-3.5 font-bold text-accent font-mono">
-                      {prod.diameterMm} mm
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-steel-800">
-                      {Number(prod.weightKgPerMeter).toFixed(3)} kg/m
-                    </td>
-                    <td className="px-5 py-3.5 text-steel-600">
-                      {prod.diameterMm <= 10 ? '± 7%' : prod.diameterMm <= 16 ? '± 5%' : '± 3%'}
-                    </td>
-                    <td className="px-5 py-3.5 text-steel-600">
-                      12 Meters (Standard)
-                    </td>
-                    <td className="px-5 py-3.5 text-steel-700">
-                      {prod.primaryUse}
-                    </td>
-                  </tr>
+        <div className="overflow-x-auto -mx-5 px-5" tabIndex={0} role="region" aria-label="Weights and tolerances">
+          <table className="w-full min-w-[720px] text-left text-lg">
+            <thead className="text-base text-steel-700">
+              <tr>
+                {['Diameter', 'Nominal weight', 'Tolerance', 'Length', 'Used for'].map((h) => (
+                  <th key={h} scope="col" className="pb-4 pr-6 font-medium">
+                    {h}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-steel-300">
+              {productsList.map((prod) => (
+                <tr key={prod.id}>
+                  <th
+                    scope="row"
+                    className="py-5 pr-6 text-xl font-semibold leading-none whitespace-nowrap"
+                  >
+                    {prod.diameterMm} mm
+                  </th>
+                  <td className="py-5 pr-6 tabular-nums whitespace-nowrap">
+                    {Number(prod.weightKgPerMeter).toFixed(3)} kg/m
+                  </td>
+                  <td className="py-5 pr-6 tabular-nums whitespace-nowrap">
+                    {prod.diameterMm <= 10 ? '± 7%' : prod.diameterMm <= 16 ? '± 5%' : '± 3%'}
+                  </td>
+                  <td className="py-5 pr-6 whitespace-nowrap">12 metres</td>
+                  <td className="py-5 text-steel-700">{prod.primaryUse}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Section>
 
-      {/* CTA */}
-      <Section background="white">
-        <CTASection
-          title="Looking for Specific Rebar Sizes in Bulk?"
-          subtitle="Our Salem sales desk can provide bundle counts, weight estimations, and customized freight quotations for your job site."
-        />
-      </Section>
+      <CTASection
+        picture="tags"
+        title="Need a size in bulk?"
+        subtitle="Our Salem desk works out bundle counts, weights and freight for your site."
+      />
     </div>
   );
 }

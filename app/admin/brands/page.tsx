@@ -227,7 +227,7 @@ export default function AdminBrandsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eaf4ef] text-[#0c4a3b] border border-emerald-200">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#eaf4ef] text-[#0c4a3b] border border-emerald-200">
                 Live Public Brands Sync
               </span>
               <span className="text-xs text-steel-500 font-mono">brands table</span>
@@ -247,7 +247,7 @@ export default function AdminBrandsPage() {
               className="px-3.5 py-2 text-xs font-bold text-steel-700 bg-white hover:bg-steel-50 border border-steel-200 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <span>View Public Page</span>
-              <ExternalLink className="w-3.5 h-3.5 text-steel-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-steel-500" />
             </Link>
             <button
               onClick={openAddModal}
@@ -294,7 +294,7 @@ export default function AdminBrandsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Total Brands
               </div>
               <div className="text-2xl font-black text-[#111827] mt-1">{brands.length}</div>
@@ -306,7 +306,7 @@ export default function AdminBrandsPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Active on Public
               </div>
               <div className="text-2xl font-black text-emerald-700 mt-1">{activeCount}</div>
@@ -318,7 +318,7 @@ export default function AdminBrandsPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Primary Producers
               </div>
               <div className="text-2xl font-black text-[#0c4a3b] mt-1">{primaryCount}</div>
@@ -330,7 +330,7 @@ export default function AdminBrandsPage() {
 
           <div className="p-4 rounded-2xl bg-white border border-steel-200/80 shadow-2xs flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold text-steel-500 uppercase tracking-wider">
+              <div className="text-xs font-bold text-steel-500 uppercase tracking-wider">
                 Secondary Producers
               </div>
               <div className="text-2xl font-black text-steel-800 mt-1">{secondaryCount}</div>
@@ -343,7 +343,7 @@ export default function AdminBrandsPage() {
 
         {/* Notice Strip */}
         <div className="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200/80 text-brand-900 text-xs flex items-center gap-2.5">
-          <Info className="w-4 h-4 text-brand flex-shrink-0" />
+          <Info className="w-4 h-4 text-brand-600 flex-shrink-0" />
           <span>
             <strong>Brand Logos & Images:</strong> Upload new high-resolution logos directly or supply asset URLs. Changes synchronize immediately across the header, live stock filters, and the public <Link href="/brands" target="_blank" className="underline font-bold hover:text-brand-950">/brands</Link> page.
           </span>
@@ -403,18 +403,18 @@ export default function AdminBrandsPage() {
                               className="object-contain p-0.5"
                             />
                           ) : (
-                            <ImageIcon className="w-4 h-4 text-steel-400" />
+                            <ImageIcon className="w-4 h-4 text-steel-500" />
                           )}
                         </div>
                         <div>
                           <div className="font-extrabold text-[#111827] text-sm">{b.name}</div>
-                          <div className="text-[10px] text-steel-500 font-mono">id: {b.id}</div>
+                          <div className="text-xs text-steel-500 font-mono">id: {b.id}</div>
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                           b.category === 'Primary Steel'
                             ? 'bg-emerald-50 text-[#0c4a3b] border-emerald-200'
                             : 'bg-steel-100 text-steel-700 border-steel-200'
@@ -429,7 +429,7 @@ export default function AdminBrandsPage() {
                     <td className="py-3 px-4">
                       <button
                         onClick={() => handleToggleActive(b)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                           b.is_active
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                             : 'bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100'
@@ -520,14 +520,14 @@ export default function AdminBrandsPage() {
                     <h3 className="text-sm font-black text-[#111827]">
                       {editingBrand ? `Edit Brand: ${editingBrand.name}` : 'Add New Brand'}
                     </h3>
-                    <p className="text-[11px] text-steel-500">
+                    <p className="text-xs text-steel-500">
                       Configure mill producer credentials and public display profile
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1.5 text-steel-400 hover:text-steel-700 rounded-lg cursor-pointer"
+                  className="p-1.5 text-steel-500 hover:text-steel-700 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -536,7 +536,7 @@ export default function AdminBrandsPage() {
               <form onSubmit={handleSave} className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Brand Name *
                     </label>
                     <input
@@ -550,7 +550,7 @@ export default function AdminBrandsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Category *
                     </label>
                     <select
@@ -572,10 +572,10 @@ export default function AdminBrandsPage() {
                 {/* Brand Image / Logo Section */}
                 <div className="p-3.5 rounded-xl bg-steel-50 border border-steel-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-steel-700 uppercase tracking-wider">
+                    <label className="text-xs font-bold text-steel-700 uppercase tracking-wider">
                       Brand Logo Image
                     </label>
-                    <span className="text-[10px] text-steel-500 font-mono">PNG, WebP, SVG, JPG</span>
+                    <span className="text-xs text-steel-500 font-mono">PNG, WebP, SVG, JPG</span>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -627,14 +627,14 @@ export default function AdminBrandsPage() {
                         placeholder="Or enter image URL (/images/brands/sample.png)"
                         value={formData.logo}
                         onChange={(e) => setFormData({ ...formData, logo: e.target.value })}
-                        className="w-full px-2.5 py-1 text-[11px] font-mono bg-white border border-steel-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c4a3b]"
+                        className="w-full px-2.5 py-1 text-xs font-mono bg-white border border-steel-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c4a3b]"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Tagline
                   </label>
                   <input
@@ -647,7 +647,7 @@ export default function AdminBrandsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Key Features & Certifications (Comma-separated)
                   </label>
                   <input
@@ -660,7 +660,7 @@ export default function AdminBrandsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                     Description
                   </label>
                   <textarea
@@ -674,7 +674,7 @@ export default function AdminBrandsPage() {
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Display Order
                     </label>
                     <input
@@ -688,7 +688,7 @@ export default function AdminBrandsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-steel-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-steel-700 uppercase tracking-wider mb-1">
                       Public Visibility
                     </label>
                     <button

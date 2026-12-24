@@ -1,3 +1,4 @@
+import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser, verifyMutationOrigin } from '@/lib/auth';
 import { getAdminBillById, updateBillMetadata } from '@/lib/db/bills';
@@ -36,7 +37,7 @@ export async function GET(
     console.error('Error retrieving bill:', err);
     return NextResponse.json(
       { success: false, error: 'Failed to retrieve bill' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }
@@ -101,7 +102,7 @@ export async function PATCH(
     console.error('Error updating bill:', err);
     return NextResponse.json(
       { success: false, error: 'Failed to update bill' },
-      { status: 500 }
+      { status: errorStatus(err) }
     );
   }
 }
