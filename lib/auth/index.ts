@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { AdminUser } from '@/db/schema';
-import { query } from '@/lib/db';
 
 const SESSION_COOKIE_NAME = 'ts_admin_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24; // 24 hours

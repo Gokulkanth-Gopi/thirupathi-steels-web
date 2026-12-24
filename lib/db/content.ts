@@ -1,4 +1,4 @@
-import { query, execute } from './index';
+import { getSupabaseAdmin, assertNoSupabaseError } from './index';
 import { Brand, NewBrand, Diameter, NewDiameter, GalleryImage, NewGalleryImage } from '@/db/schema';
 import crypto from 'crypto';
 
@@ -7,126 +7,129 @@ import crypto from 'crypto';
 // ============================================================================
 
 export async function getAllDiameters(): Promise<Diameter[]> {
-  const rows = await query<any>(
-    'SELECT * FROM diameters ORDER BY display_order ASC, diameter_mm ASC'
-  );
-  return rows.map(mapDiameterRow);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('diameters')
+    .select('*')
+    .order('display_order', { ascending: true })
+    .order('diameter_mm', { ascending: true });
+
+  assertNoSupabaseError(error, 'getAllDiameters');
+  return (data || []).map(mapDiameterRow);
 }
 
 export async function getActiveDiameters(): Promise<Diameter[]> {
-  const rows = await query<any>(
-    'SELECT * FROM diameters WHERE is_active = TRUE ORDER BY display_order ASC, diameter_mm ASC'
-  );
-  return rows.map(mapDiameterRow);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('diameters')
+    .select('*')
+    .eq('is_active', true)
+    .order('display_order', { ascending: true })
+    .order('diameter_mm', { ascending: true });
+
+  assertNoSupabaseError(error, 'getActiveDiameters');
+  return (data || []).map(mapDiameterRow);
 }
 
 export async function getDiameterById(id: string): Promise<Diameter | null> {
-  const rows = await query<any>('SELECT * FROM diameters WHERE id = ? LIMIT 1', [id]);
-  if (!rows.length) return null;
-  return mapDiameterRow(rows[0]);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.from('diameters').select('*').eq('id', id).maybeSingle();
+  assertNoSupabaseError(error, 'getDiameterById');
+  return data ? mapDiameterRow(data) : null;
 }
 
 export async function createDiameter(input: NewDiameter): Promise<Diameter> {
+  const supabase = getSupabaseAdmin();
   const id = input.id || `d-${input.diameter_mm}mm`;
   const displayOrder = input.display_order ?? 10;
   const isActive = input.is_active !== false;
-  const keyApps = Array.isArray(input.key_applications) 
-    ? input.key_applications.join(', ') 
-    : (input.key_applications || null);
+  const keyApps = Array.isArray(input.key_applications)
+    ? input.key_applications.join(', ')
+    : input.key_applications || null;
+  const now = new Date().toISOString();
 
-  await execute(
-    `INSERT INTO diameters (
-      id, diameter_mm, weight_kg_per_meter, primary_use, description, image,
-      standard_grades, key_applications, is_active, display_order, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
-    [
+  const { data, error } = await supabase
+    .from('diameters')
+    .insert({
       id,
-      input.diameter_mm,
-      input.weight_kg_per_meter,
-      input.primary_use || null,
-      input.description || null,
-      input.image || null,
-      input.standard_grades || 'Fe 550D, Fe 500D',
-      keyApps,
-      isActive,
-      displayOrder,
-    ]
-  );
+      diameter_mm: input.diameter_mm,
+      weight_kg_per_meter: input.weight_kg_per_meter,
+      primary_use: input.primary_use || null,
+      description: input.description || null,
+      image: input.image || null,
+      standard_grades: input.standard_grades || 'Fe 550D, Fe 500D',
+      key_applications: keyApps,
+      is_active: isActive,
+      display_order: displayOrder,
+      created_at: now,
+      updated_at: now,
+    })
+    .select('*')
+    .single();
 
-  const created = await getDiameterById(id);
-  if (!created) throw new Error('Failed to retrieve newly created diameter size');
-  return created;
+  assertNoSupabaseError(error, 'createDiameter');
+  if (!data) throw new Error('Failed to retrieve newly created diameter size');
+  return mapDiameterRow(data);
 }
 
 export async function updateDiameter(id: string, updates: Partial<NewDiameter>): Promise<Diameter> {
   const existing = await getDiameterById(id);
   if (!existing) throw new Error(`Diameter size '${id}' not found`);
 
-  const diameterMm = updates.diameter_mm ?? existing.diameter_mm;
-  const weightKgPerMeter = updates.weight_kg_per_meter ?? existing.weight_kg_per_meter;
-  const primaryUse = updates.primary_use !== undefined ? updates.primary_use : existing.primary_use;
-  const description = updates.description !== undefined ? updates.description : existing.description;
-  const image = updates.image !== undefined ? updates.image : existing.image;
-  const standardGrades = updates.standard_grades !== undefined ? updates.standard_grades : existing.standard_grades;
-  
   let keyApps = existing.key_applications;
   if (updates.key_applications !== undefined) {
-    keyApps = Array.isArray(updates.key_applications) 
-      ? updates.key_applications.join(', ') 
+    keyApps = Array.isArray(updates.key_applications)
+      ? updates.key_applications.join(', ')
       : updates.key_applications;
   }
 
-  const isActive = updates.is_active !== undefined ? updates.is_active : existing.is_active;
-  const displayOrder = updates.display_order !== undefined ? updates.display_order : existing.display_order;
+  const keyAppsStr = Array.isArray(keyApps)
+    ? keyApps.join(', ')
+    : typeof keyApps === 'string'
+    ? keyApps
+    : null;
 
-  const keyAppsStr = Array.isArray(keyApps) 
-    ? keyApps.join(', ') 
-    : (typeof keyApps === 'string' ? keyApps : null);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('diameters')
+    .update({
+      diameter_mm: updates.diameter_mm ?? existing.diameter_mm,
+      weight_kg_per_meter: updates.weight_kg_per_meter ?? existing.weight_kg_per_meter,
+      primary_use: (updates.primary_use !== undefined ? updates.primary_use : existing.primary_use) || null,
+      description: (updates.description !== undefined ? updates.description : existing.description) || null,
+      image: (updates.image !== undefined ? updates.image : existing.image) || null,
+      standard_grades:
+        (updates.standard_grades !== undefined ? updates.standard_grades : existing.standard_grades) || null,
+      key_applications: keyAppsStr,
+      is_active: updates.is_active !== undefined ? updates.is_active : existing.is_active,
+      display_order: updates.display_order !== undefined ? updates.display_order : existing.display_order,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
 
-  await execute(
-    `UPDATE diameters SET
-      diameter_mm = ?,
-      weight_kg_per_meter = ?,
-      primary_use = ?,
-      description = ?,
-      image = ?,
-      standard_grades = ?,
-      key_applications = ?,
-      is_active = ?,
-      display_order = ?,
-      updated_at = CURRENT_TIMESTAMP
-    WHERE id = ?`,
-    [
-      diameterMm,
-      weightKgPerMeter,
-      primaryUse || null,
-      description || null,
-      image || null,
-      standardGrades || null,
-      keyAppsStr,
-      isActive,
-      displayOrder,
-      id,
-    ]
-  );
-
-  const updated = await getDiameterById(id);
-  if (!updated) throw new Error(`Failed to retrieve updated diameter size '${id}'`);
-  return updated;
+  assertNoSupabaseError(error, 'updateDiameter');
+  if (!data) throw new Error(`Failed to retrieve updated diameter size '${id}'`);
+  return mapDiameterRow(data);
 }
 
 export async function deleteDiameter(id: string): Promise<void> {
-  // Check if any stock lot references this diameter
-  const linkedLots = await query<{ count: string | number }>(
-    'SELECT COUNT(*) as count FROM stock_lots WHERE diameter_id = ?',
-    [id]
-  );
-  const count = Number(linkedLots[0]?.count || 0);
-  if (count > 0) {
-    throw new Error(`Cannot delete diameter '${id}': ${count} active stock lot(s) are referencing it. Deactivate it instead.`);
+  const supabase = getSupabaseAdmin();
+  const { count, error: countErr } = await supabase
+    .from('stock_lots')
+    .select('id', { count: 'exact', head: true })
+    .eq('diameter_id', id);
+
+  assertNoSupabaseError(countErr, 'deleteDiameter.checkLots');
+  if ((count || 0) > 0) {
+    throw new Error(
+      `Cannot delete diameter '${id}': ${count} active stock lot(s) are referencing it. Deactivate it instead.`
+    );
   }
 
-  await execute('DELETE FROM diameters WHERE id = ?', [id]);
+  const { error } = await supabase.from('diameters').delete().eq('id', id);
+  assertNoSupabaseError(error, 'deleteDiameter');
 }
 
 function mapDiameterRow(row: any): Diameter {
@@ -151,115 +154,122 @@ function mapDiameterRow(row: any): Diameter {
 // ============================================================================
 
 export async function getAllBrands(): Promise<Brand[]> {
-  const rows = await query<any>('SELECT * FROM brands ORDER BY display_order ASC, name ASC');
-  return rows.map(mapBrandRow);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('brands')
+    .select('*')
+    .order('display_order', { ascending: true })
+    .order('name', { ascending: true });
+
+  assertNoSupabaseError(error, 'getAllBrands');
+  return (data || []).map(mapBrandRow);
 }
 
 export async function getActiveBrands(): Promise<Brand[]> {
-  const rows = await query<any>(
-    'SELECT * FROM brands WHERE is_active = TRUE ORDER BY display_order ASC, name ASC'
-  );
-  return rows.map(mapBrandRow);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('brands')
+    .select('*')
+    .eq('is_active', true)
+    .order('display_order', { ascending: true })
+    .order('name', { ascending: true });
+
+  assertNoSupabaseError(error, 'getActiveBrands');
+  return (data || []).map(mapBrandRow);
 }
 
 export async function getBrandById(id: string): Promise<Brand | null> {
-  const rows = await query<any>('SELECT * FROM brands WHERE id = ? LIMIT 1', [id]);
-  if (!rows.length) return null;
-  return mapBrandRow(rows[0]);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase.from('brands').select('*').eq('id', id).maybeSingle();
+  assertNoSupabaseError(error, 'getBrandById');
+  return data ? mapBrandRow(data) : null;
 }
 
 export async function createBrand(input: NewBrand): Promise<Brand> {
+  const supabase = getSupabaseAdmin();
   const id = input.id || input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   const displayOrder = input.display_order ?? 10;
   const isActive = input.is_active !== false;
-  const features = Array.isArray(input.features) ? input.features.join(', ') : (input.features || null);
+  const features = Array.isArray(input.features) ? input.features.join(', ') : input.features || null;
+  const now = new Date().toISOString();
 
-  await execute(
-    `INSERT INTO brands (
-      id, name, category, tagline, description, features, logo, is_active, display_order, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
-    [
+  const { data, error } = await supabase
+    .from('brands')
+    .insert({
       id,
-      input.name,
-      input.category,
-      input.tagline || null,
-      input.description || null,
+      name: input.name,
+      category: input.category,
+      tagline: input.tagline || null,
+      description: input.description || null,
       features,
-      input.logo || null,
-      isActive,
-      displayOrder,
-    ]
-  );
+      logo: input.logo || null,
+      is_active: isActive,
+      display_order: displayOrder,
+      created_at: now,
+      updated_at: now,
+    })
+    .select('*')
+    .single();
 
-  const created = await getBrandById(id);
-  if (!created) throw new Error('Failed to retrieve newly created brand');
-  return created;
+  assertNoSupabaseError(error, 'createBrand');
+  if (!data) throw new Error('Failed to retrieve newly created brand');
+  return mapBrandRow(data);
 }
 
 export async function updateBrand(id: string, updates: Partial<NewBrand>): Promise<Brand> {
   const existing = await getBrandById(id);
   if (!existing) throw new Error(`Brand '${id}' not found`);
 
-  const name = updates.name ?? existing.name;
-  const category = updates.category ?? existing.category;
-  const tagline = updates.tagline !== undefined ? updates.tagline : existing.tagline;
-  const description = updates.description !== undefined ? updates.description : existing.description;
-  
   let features = existing.features;
   if (updates.features !== undefined) {
     features = Array.isArray(updates.features) ? updates.features.join(', ') : updates.features;
   }
 
-  const logo = updates.logo !== undefined ? updates.logo : existing.logo;
-  const isActive = updates.is_active !== undefined ? updates.is_active : existing.is_active;
-  const displayOrder = updates.display_order !== undefined ? updates.display_order : existing.display_order;
+  const featuresStr = Array.isArray(features)
+    ? features.join(', ')
+    : typeof features === 'string'
+    ? features
+    : null;
 
-  const featuresStr = Array.isArray(features) 
-    ? features.join(', ') 
-    : (typeof features === 'string' ? features : null);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('brands')
+    .update({
+      name: updates.name ?? existing.name,
+      category: updates.category ?? existing.category,
+      tagline: (updates.tagline !== undefined ? updates.tagline : existing.tagline) || null,
+      description: (updates.description !== undefined ? updates.description : existing.description) || null,
+      features: featuresStr,
+      logo: (updates.logo !== undefined ? updates.logo : existing.logo) || null,
+      is_active: updates.is_active !== undefined ? updates.is_active : existing.is_active,
+      display_order: updates.display_order !== undefined ? updates.display_order : existing.display_order,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
 
-  await execute(
-    `UPDATE brands SET
-      name = ?,
-      category = ?,
-      tagline = ?,
-      description = ?,
-      features = ?,
-      logo = ?,
-      is_active = ?,
-      display_order = ?,
-      updated_at = CURRENT_TIMESTAMP
-    WHERE id = ?`,
-    [
-      name,
-      category,
-      tagline || null,
-      description || null,
-      featuresStr,
-      logo || null,
-      isActive,
-      displayOrder,
-      id,
-    ]
-  );
-
-  const updated = await getBrandById(id);
-  if (!updated) throw new Error(`Failed to retrieve updated brand '${id}'`);
-  return updated;
+  assertNoSupabaseError(error, 'updateBrand');
+  if (!data) throw new Error(`Failed to retrieve updated brand '${id}'`);
+  return mapBrandRow(data);
 }
 
 export async function deleteBrand(id: string): Promise<void> {
-  // Check if any stock lot references this brand
-  const linkedLots = await query<{ count: string | number }>(
-    'SELECT COUNT(*) as count FROM stock_lots WHERE brand_id = ?',
-    [id]
-  );
-  const count = Number(linkedLots[0]?.count || 0);
-  if (count > 0) {
-    throw new Error(`Cannot delete brand '${id}': ${count} active stock lot(s) are referencing it. Deactivate it instead.`);
+  const supabase = getSupabaseAdmin();
+  const { count, error: countErr } = await supabase
+    .from('stock_lots')
+    .select('id', { count: 'exact', head: true })
+    .eq('brand_id', id);
+
+  assertNoSupabaseError(countErr, 'deleteBrand.checkLots');
+  if ((count || 0) > 0) {
+    throw new Error(
+      `Cannot delete brand '${id}': ${count} active stock lot(s) are referencing it. Deactivate it instead.`
+    );
   }
 
-  await execute('DELETE FROM brands WHERE id = ?', [id]);
+  const { error } = await supabase.from('brands').delete().eq('id', id);
+  assertNoSupabaseError(error, 'deleteBrand');
 }
 
 function mapBrandRow(row: any): Brand {
@@ -283,48 +293,68 @@ function mapBrandRow(row: any): Brand {
 // ============================================================================
 
 export async function getAllGalleryImages(): Promise<GalleryImage[]> {
-  const rows = await query<any>(
-    'SELECT * FROM gallery_images ORDER BY display_order ASC, created_at DESC'
-  );
-  return rows.map(mapGalleryRow);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .select('*')
+    .order('display_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  assertNoSupabaseError(error, 'getAllGalleryImages');
+  return (data || []).map(mapGalleryRow);
 }
 
 export async function getActiveGalleryImages(): Promise<GalleryImage[]> {
-  const rows = await query<any>(
-    'SELECT * FROM gallery_images WHERE is_active = TRUE ORDER BY display_order ASC, created_at DESC'
-  );
-  return rows.map(mapGalleryRow);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .select('*')
+    .eq('is_active', true)
+    .order('display_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  assertNoSupabaseError(error, 'getActiveGalleryImages');
+  return (data || []).map(mapGalleryRow);
 }
 
 export async function getGalleryImageById(id: string): Promise<GalleryImage | null> {
-  const rows = await query<any>('SELECT * FROM gallery_images WHERE id = ? LIMIT 1', [id]);
-  if (!rows.length) return null;
-  return mapGalleryRow(rows[0]);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  assertNoSupabaseError(error, 'getGalleryImageById');
+  return data ? mapGalleryRow(data) : null;
 }
 
 export async function createGalleryImage(input: NewGalleryImage): Promise<GalleryImage> {
+  const supabase = getSupabaseAdmin();
   const id = input.id || `gal_${crypto.randomUUID()}`;
   const displayOrder = input.display_order ?? 10;
   const isActive = input.is_active !== false;
+  const now = new Date().toISOString();
 
-  await execute(
-    `INSERT INTO gallery_images (
-      id, title, category, image_url, description, display_order, is_active, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
-    [
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .insert({
       id,
-      input.title,
-      input.category || 'Yard Infrastructure',
-      input.image_url,
-      input.description || null,
-      displayOrder,
-      isActive,
-    ]
-  );
+      title: input.title,
+      category: input.category || 'Yard Infrastructure',
+      image_url: input.image_url,
+      description: input.description || null,
+      display_order: displayOrder,
+      is_active: isActive,
+      created_at: now,
+      updated_at: now,
+    })
+    .select('*')
+    .single();
 
-  const created = await getGalleryImageById(id);
-  if (!created) throw new Error('Failed to retrieve newly created gallery image');
-  return created;
+  assertNoSupabaseError(error, 'createGalleryImage');
+  if (!data) throw new Error('Failed to retrieve newly created gallery image');
+  return mapGalleryRow(data);
 }
 
 export async function updateGalleryImage(
@@ -334,33 +364,31 @@ export async function updateGalleryImage(
   const existing = await getGalleryImageById(id);
   if (!existing) throw new Error(`Gallery image '${id}' not found`);
 
-  const title = updates.title ?? existing.title;
-  const category = updates.category ?? existing.category;
-  const imageUrl = updates.image_url ?? existing.image_url;
-  const description = updates.description !== undefined ? updates.description : existing.description;
-  const displayOrder = updates.display_order !== undefined ? updates.display_order : existing.display_order;
-  const isActive = updates.is_active !== undefined ? updates.is_active : existing.is_active;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .update({
+      title: updates.title ?? existing.title,
+      category: updates.category ?? existing.category,
+      image_url: updates.image_url ?? existing.image_url,
+      description: (updates.description !== undefined ? updates.description : existing.description) || null,
+      display_order: updates.display_order !== undefined ? updates.display_order : existing.display_order,
+      is_active: updates.is_active !== undefined ? updates.is_active : existing.is_active,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
 
-  await execute(
-    `UPDATE gallery_images SET
-      title = ?,
-      category = ?,
-      image_url = ?,
-      description = ?,
-      display_order = ?,
-      is_active = ?,
-      updated_at = CURRENT_TIMESTAMP
-    WHERE id = ?`,
-    [title, category, imageUrl, description || null, displayOrder, isActive, id]
-  );
-
-  const updated = await getGalleryImageById(id);
-  if (!updated) throw new Error(`Failed to retrieve updated gallery image '${id}'`);
-  return updated;
+  assertNoSupabaseError(error, 'updateGalleryImage');
+  if (!data) throw new Error(`Failed to retrieve updated gallery image '${id}'`);
+  return mapGalleryRow(data);
 }
 
 export async function deleteGalleryImage(id: string): Promise<void> {
-  await execute('DELETE FROM gallery_images WHERE id = ?', [id]);
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.from('gallery_images').delete().eq('id', id);
+  assertNoSupabaseError(error, 'deleteGalleryImage');
 }
 
 function mapGalleryRow(row: any): GalleryImage {

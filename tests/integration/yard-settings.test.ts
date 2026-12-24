@@ -1,3 +1,4 @@
+import { isSupabaseConfigured } from '@/lib/db';
 import { getYardSettings, updateYardSettings, DEFAULT_YARD_SETTINGS } from '@/lib/db/settings';
 import { createYardBay, getYardBayById, deleteYardBay, getAllYardBaysRaw } from '@/lib/db/stock';
 
@@ -19,6 +20,11 @@ async function runYardSettingsIntegrationTests() {
   console.log('====================================================');
   console.log('⚙️ INTEGRATION TESTS: YARD SETTINGS & BAY TABLE DATA');
   console.log('====================================================\n');
+
+  if (!isSupabaseConfigured()) {
+    console.log('⚠️  Supabase credentials not configured in .env; skipping live yard settings tests.');
+    return;
+  }
 
   try {
     // 1. Fetch initial yard settings

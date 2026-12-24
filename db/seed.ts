@@ -1,81 +1,142 @@
-import { execute, query } from '../lib/db';
-import { calculateStockStatus } from '../lib/db/stock';
+import { getSupabaseAdmin, assertNoSupabaseError } from '../lib/db';
 
 /**
- * Seed script for Thirupathi Steels PostgreSQL database.
+ * Seed script for Thirupathi Steels Supabase database.
  * Strictly adheres to:
  * 1. Kilograms storage unit (NUMERIC(14, 3))
- * 2. 5 Approved Brands ONLY
- * 3. 6 Supported Diameters ONLY
- * 4. Authoritative status thresholds:
- *      out_of_stock: <= 0 kg
- *      low_stock:    0 < qty <= 1500 kg
- *      in_stock:     > 1500 kg
+ * 2. 5 Approved Brands
+ * 3. 6 Supported Diameters
  */
 async function seed() {
-  console.log('🌱 Seeding Thirupathi Steels PostgreSQL database with normalized catalog & inventory...');
+  console.log('🌱 Seeding Thirupathi Steels Supabase database with normalized catalog...');
 
+  const supabase = getSupabaseAdmin();
   const now = new Date().toISOString();
 
-  // 1. Seed 5 Approved Brands
   const brands = [
-    { id: 'tata-tiscon', name: 'TATA TISCON', category: 'Primary Steel', tagline: 'Super Ductile Fe 550D Rebars', logo: '/images/brands/tata-tiscon.webp', order: 1 },
-    { id: 'suryadev', name: 'SURYADEV', category: 'Secondary Steel', tagline: 'High Tensile Fe 550D Rebars', logo: '/images/brands/suryadev.png', order: 2 },
-    { id: 'agni', name: 'AGNI', category: 'Secondary Steel', tagline: 'Reliable South Indian Rebars', logo: '/images/brands/agni.svg', order: 3 },
-    { id: 'ssi', name: 'SSI TMT', category: 'Secondary Steel', tagline: 'Quality TMT Steel Solutions', logo: '/images/brands/ssi.png', order: 4 },
-    { id: 'chakraa', name: 'JPR', category: 'Secondary Steel', tagline: 'High Ductility Fe 550D Rebars', logo: '/images/brands/jpr.png', order: 5 },
+    {
+      id: 'tata-tiscon',
+      name: 'TATA TISCON',
+      category: 'Primary Steel',
+      tagline: 'Super Ductile Fe 550D Rebars',
+      logo: '/images/brands/tata-tiscon.webp',
+      is_active: true,
+      display_order: 1,
+      updated_at: now,
+    },
+    {
+      id: 'suryadev',
+      name: 'SURYADEV',
+      category: 'Secondary Steel',
+      tagline: 'High Tensile Fe 550D Rebars',
+      logo: '/images/brands/suryadev.png',
+      is_active: true,
+      display_order: 2,
+      updated_at: now,
+    },
+    {
+      id: 'agni',
+      name: 'AGNI',
+      category: 'Secondary Steel',
+      tagline: 'Reliable South Indian Rebars',
+      logo: '/images/brands/agni.svg',
+      is_active: true,
+      display_order: 3,
+      updated_at: now,
+    },
+    {
+      id: 'ssi',
+      name: 'SSI TMT',
+      category: 'Secondary Steel',
+      tagline: 'Quality TMT Steel Solutions',
+      logo: '/images/brands/ssi.png',
+      is_active: true,
+      display_order: 4,
+      updated_at: now,
+    },
+    {
+      id: 'chakraa',
+      name: 'JPR',
+      category: 'Secondary Steel',
+      tagline: 'High Ductility Fe 550D Rebars',
+      logo: '/images/brands/jpr.png',
+      is_active: true,
+      display_order: 5,
+      updated_at: now,
+    },
   ];
 
-  for (const b of brands) {
-    await execute(
-      `INSERT INTO brands (id, name, category, tagline, logo, is_active, display_order, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, TRUE, ?, ?, ?)
-       ON CONFLICT (id) DO UPDATE SET
-         name = EXCLUDED.name,
-         category = EXCLUDED.category,
-         tagline = EXCLUDED.tagline,
-         logo = EXCLUDED.logo,
-         display_order = EXCLUDED.display_order,
-         updated_at = EXCLUDED.updated_at`,
-      [b.id, b.name, b.category, b.tagline, b.logo, b.order, now, now]
-    );
-  }
+  const { error: brandsErr } = await supabase.from('brands').upsert(brands, { onConflict: 'id' });
+  assertNoSupabaseError(brandsErr, 'seed.brands');
 
-  // 2. Seed 6 Supported Diameters
   const diameters = [
-    { id: 'd-8mm', mm: 8, weight: 0.395, use: 'Column lateral ties & beam shear stirrups', order: 1 },
-    { id: 'd-10mm', mm: 10, weight: 0.617, use: 'Two-way slabs, staircases & residential lintels', order: 2 },
-    { id: 'd-12mm', mm: 12, weight: 0.888, use: 'Primary column bars, foundation footings & beams', order: 3 },
-    { id: 'd-16mm', mm: 16, weight: 1.580, use: 'Multi-storey columns & transfer girders', order: 4 },
-    { id: 'd-20mm', mm: 20, weight: 2.470, use: 'Heavy columns, raft foundations & bridge piers', order: 5 },
-    { id: 'd-25mm', mm: 25, weight: 3.850, use: 'Heavy civil infrastructure & high-rise cores', order: 6 },
+    {
+      id: 'd-8mm',
+      diameter_mm: 8,
+      weight_kg_per_meter: 0.395,
+      primary_use: 'Column lateral ties & beam shear stirrups',
+      is_active: true,
+      display_order: 1,
+    },
+    {
+      id: 'd-10mm',
+      diameter_mm: 10,
+      weight_kg_per_meter: 0.617,
+      primary_use: 'Two-way slabs, staircases & residential lintels',
+      is_active: true,
+      display_order: 2,
+    },
+    {
+      id: 'd-12mm',
+      diameter_mm: 12,
+      weight_kg_per_meter: 0.888,
+      primary_use: 'Primary column bars, foundation footings & beams',
+      is_active: true,
+      display_order: 3,
+    },
+    {
+      id: 'd-16mm',
+      diameter_mm: 16,
+      weight_kg_per_meter: 1.58,
+      primary_use: 'Multi-storey columns & transfer girders',
+      is_active: true,
+      display_order: 4,
+    },
+    {
+      id: 'd-20mm',
+      diameter_mm: 20,
+      weight_kg_per_meter: 2.47,
+      primary_use: 'Heavy columns, raft foundations & bridge piers',
+      is_active: true,
+      display_order: 5,
+    },
+    {
+      id: 'd-25mm',
+      diameter_mm: 25,
+      weight_kg_per_meter: 3.85,
+      primary_use: 'Heavy civil infrastructure & high-rise cores',
+      is_active: true,
+      display_order: 6,
+    },
   ];
 
-  for (const d of diameters) {
-    await execute(
-      `INSERT INTO diameters (id, diameter_mm, weight_kg_per_meter, primary_use, is_active, display_order, created_at)
-       VALUES (?, ?, ?, ?, TRUE, ?, ?)
-       ON CONFLICT (id) DO UPDATE SET
-         diameter_mm = EXCLUDED.diameter_mm,
-         weight_kg_per_meter = EXCLUDED.weight_kg_per_meter,
-         primary_use = EXCLUDED.primary_use,
-         display_order = EXCLUDED.display_order`,
-      [d.id, d.mm, d.weight, d.use, d.order, now]
-    );
-  }
+  const { error: diametersErr } = await supabase
+    .from('diameters')
+    .upsert(diameters, { onConflict: 'id' });
+  assertNoSupabaseError(diametersErr, 'seed.diameters');
 
-  // Staff logins are set separately: npm run db:admin-password
-
-  const brandCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM brands');
-  const diameterCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM diameters');
-  const lotCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM stock_lots');
-  const adminCount = await query<{ count: number }>('SELECT COUNT(*) as count FROM admin_users');
+  const [bCount, dCount, lCount, aCount] = await Promise.all([
+    supabase.from('brands').select('id', { count: 'exact', head: true }),
+    supabase.from('diameters').select('id', { count: 'exact', head: true }),
+    supabase.from('stock_lots').select('id', { count: 'exact', head: true }),
+    supabase.from('admin_users').select('id', { count: 'exact', head: true }),
+  ]);
 
   console.log('✅ Seed completed successfully (Master catalog initialized)!');
-  console.log(`🏷️  Approved Brands: ${brandCount[0]?.count}`);
-  console.log(`📏 Diameters: ${diameterCount[0]?.count}`);
-  console.log(`📦 Stock Lots: ${lotCount[0]?.count}`);
-  console.log(`👤 Admin Users: ${adminCount[0]?.count}`);
+  console.log(`🏷️  Approved Brands: ${bCount.count ?? 0}`);
+  console.log(`📏 Diameters: ${dCount.count ?? 0}`);
+  console.log(`📦 Stock Lots: ${lCount.count ?? 0}`);
+  console.log(`👤 Admin Users: ${aCount.count ?? 0}`);
 }
 
 seed()

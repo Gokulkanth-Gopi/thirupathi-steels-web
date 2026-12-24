@@ -1,3 +1,4 @@
+import { isSupabaseConfigured } from '@/lib/db';
 import {
   getAllYardBaysRaw,
   getYardBayById,
@@ -25,6 +26,11 @@ async function runYardBaysIntegrationTests() {
   console.log('====================================================');
   console.log('🏗️ INTEGRATION TESTS: YARD BAYS EDITABLE ARCHITECTURE');
   console.log('====================================================\n');
+
+  if (!isSupabaseConfigured()) {
+    console.log('⚠️  Supabase credentials not configured in .env; skipping live yard bays tests.');
+    return;
+  }
 
   try {
     // 0. Ensure baseline 8 standard bays exist

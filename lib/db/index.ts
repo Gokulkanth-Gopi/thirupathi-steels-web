@@ -1,215 +1,101 @@
-import { Pool, PoolClient, QueryResultRow } from 'pg';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
-import { getDevMemoryPool } from './memory-engine';
 
-// Environment variable extraction with automatic .env fallback
-function getDatabaseUrl(): string | undefined {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+// Load .env variables once for standalone CLI scripts (Next.js loads .env automatically).
+function loadEnvIfNeeded(): void {
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return;
+  }
   try {
     const envPath = path.resolve(process.cwd(), '.env');
-    if (fs.existsSync(envPath)) {
-      const lines = fs.readFileSync(envPath, 'utf8').split('\n');
-      for (const line of lines) {
-        const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
-        if (match && match[1] === 'DATABASE_URL') {
-          let val = (match[2] || '').trim();
-          if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-            val = val.slice(1, -1);
-          }
-          process.env.DATABASE_URL = val;
-          return val;
-        }
+    if (!fs.existsSync(envPath)) return;
+    const lines = fs.readFileSync(envPath, 'utf8').split('\n');
+    for (const line of lines) {
+      const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
+      if (!match) continue;
+      const key = match[1];
+      let val = (match[2] || '').trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) {
+        process.env[key] = val;
       }
     }
-  } catch {}
-  return process.env.DATABASE_URL;
+  } catch {
+    // Ignore .env read errors in restricted runtimes
+  }
 }
 
-const DATABASE_URL = getDatabaseUrl();
+let supabaseAdminInstance: SupabaseClient | null = null;
 
-export type DBParam = string | number | boolean | null | undefined | Date;
-
-let pgPoolInstance: Pool | null = null;
-let isUsingDevMemory = false;
-
-function isConnectionRefused(err: any): boolean {
-  if (!err) return false;
-  if (err.code === 'ECONNREFUSED' || err.message?.includes('ECONNREFUSED') || err.message?.includes('connect ECONNREFUSED')) {
-    return true;
-  }
-  if (err.name === 'AggregateError' && Array.isArray(err.errors)) {
-    return err.errors.some((e: any) => e?.code === 'ECONNREFUSED' || e?.message?.includes('ECONNREFUSED'));
-  }
-  return false;
-}
-
-// Never in production: writes to the in-memory engine are lost on restart.
-function shouldAllowDevMemoryFallback(err: any): boolean {
-  return process.env.NODE_ENV !== 'production' && (err === null || isConnectionRefused(err));
-}
-
-function switchToDevMemory(reason: string): Pool {
-  if (!isUsingDevMemory) {
-    console.warn(`⚡ [PostgreSQL Engine]: ${reason} -> Switched to in-memory PostgreSQL engine for local development.`);
-    isUsingDevMemory = true;
-  }
-  return getDevMemoryPool();
+export function isSupabaseConfigured(): boolean {
+  loadEnvIfNeeded();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return Boolean(url && key && url.startsWith('http'));
 }
 
 /**
- * Validates and returns the PostgreSQL Pool connection.
- * PostgreSQL is the sole authoritative database. SQLite fallback is strictly prohibited.
+ * Returns the authoritative server-side Supabase client using the service role key.
+ * Must only be invoked on the server (API routes, Server Components, CLI scripts).
  */
-export function getPgPool(): Pool {
-  if (isUsingDevMemory) {
-    return getDevMemoryPool();
+export function getSupabaseAdmin(): SupabaseClient {
+  if (supabaseAdminInstance) {
+    return supabaseAdminInstance;
   }
-  if (pgPoolInstance) return pgPoolInstance;
 
-  if (!DATABASE_URL) {
-    if (shouldAllowDevMemoryFallback(null)) {
-      return switchToDevMemory('DATABASE_URL is not configured');
-    }
+  loadEnvIfNeeded();
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
     throw new Error(
-      '[DB Architecture Blocker]: DATABASE_URL is not defined. PostgreSQL is the sole authoritative database for Thirupathi Steels.'
+      '[Supabase Configuration Error]: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set.'
     );
   }
 
-  const isPostgres = DATABASE_URL.startsWith('postgres://') || DATABASE_URL.startsWith('postgresql://');
-  if (!isPostgres) {
-    if (shouldAllowDevMemoryFallback(null)) {
-      return switchToDevMemory('Non-standard DATABASE_URL protocol in local development');
-    }
-    throw new Error(
-      '[DB Architecture Blocker]: Invalid DATABASE_URL protocol. PostgreSQL is the sole authoritative database. SQLite and mock persistence are strictly prohibited.'
-    );
-  }
+  supabaseAdminInstance = createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
 
-  try {
-    pgPoolInstance = new Pool({
-      connectionString: DATABASE_URL,
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 3000,
-    });
+  return supabaseAdminInstance;
+}
 
-    pgPoolInstance.on('error', (err) => {
-      if (shouldAllowDevMemoryFallback(err)) {
-        switchToDevMemory('PostgreSQL connection dropped on idle client');
-      } else {
-        console.error('[DB Error] Unexpected error on idle PostgreSQL client:', err);
-      }
-    });
-
-    return pgPoolInstance;
-  } catch (error) {
-    if (shouldAllowDevMemoryFallback(error)) {
-      return switchToDevMemory('Failed to connect to local PostgreSQL instance');
-    }
-    console.error('[DB Error] Failed to initialize PostgreSQL pool:', error);
-    throw new Error('PostgreSQL pool connection failed');
+/**
+ * Throws a clean error when a Supabase PostgREST or RPC call fails.
+ */
+export function assertNoSupabaseError(
+  error: { message: string; code?: string } | null,
+  context: string
+): void {
+  if (error) {
+    console.error(`[Supabase ${context} Error]:`, error);
+    const failure = new Error(error.message || `Supabase ${context} failed`);
+    // P0001 is our own RAISE EXCEPTION, worded for the user; any other code marks a real database fault (see errorStatus).
+    throw error.code && error.code !== 'P0001' ? Object.assign(failure, { code: error.code }) : failure;
   }
 }
 
 /**
- * Executes a parameterized SQL SELECT query on PostgreSQL and returns typed rows
+ * Reads every row. Supabase silently stops at 1,000 rows per request, which would make totals wrong.
+ * shortcut: assumes the project's "Max rows" API setting is 1,000 or more (the default).
  */
-export async function query<T extends QueryResultRow = QueryResultRow>(
-  sqlText: string,
-  params: DBParam[] = []
-): Promise<T[]> {
-  let pool = getPgPool();
-  let pgSql = sqlText;
-  let paramIndex = 1;
-  pgSql = pgSql.replace(/\?/g, () => `$${paramIndex++}`);
-
-  try {
-    const result = await pool.query(pgSql, params as any[]);
-    return result.rows as T[];
-  } catch (err) {
-    if (shouldAllowDevMemoryFallback(err)) {
-      pool = switchToDevMemory('Local PostgreSQL server on port 5432 is offline');
-      const retryResult = await pool.query(pgSql, params as any[]);
-      return retryResult.rows as T[];
-    }
-    console.error('[DB Query Error]:', err, { sqlText, params });
-    throw err;
-  }
-}
-
-/**
- * Executes an INSERT, UPDATE, or DELETE parameterized query on PostgreSQL
- */
-export async function execute(
-  sqlText: string,
-  params: DBParam[] = []
-): Promise<{ changes: number; lastInsertRowid?: number | string }> {
-  let pool = getPgPool();
-  let pgSql = sqlText;
-  let paramIndex = 1;
-  pgSql = pgSql.replace(/\?/g, () => `$${paramIndex++}`);
-
-  try {
-    const result = await pool.query(pgSql, params as any[]);
-    return { changes: result.rowCount || 0 };
-  } catch (err) {
-    if (shouldAllowDevMemoryFallback(err)) {
-      pool = switchToDevMemory('Local PostgreSQL server on port 5432 is offline');
-      const retryResult = await pool.query(pgSql, params as any[]);
-      return { changes: retryResult.rowCount || 0 };
-    }
-    console.error('[DB Execute Error]:', err, { sqlText, params });
-    throw err;
-  }
-}
-
-/**
- * Transaction helper executing queries within an atomic PostgreSQL transaction
- */
-export async function withTransaction<T>(
-  callback: (db: { query: typeof query; execute: typeof execute }) => Promise<T>
-): Promise<T> {
-  let pool = getPgPool();
-  let client: PoolClient;
-
-  try {
-    client = await pool.connect();
-  } catch (connectErr) {
-    if (!isUsingDevMemory && shouldAllowDevMemoryFallback(connectErr)) {
-      pool = switchToDevMemory('Local PostgreSQL server on port 5432 is offline');
-      client = await pool.connect();
-    } else {
-      throw connectErr;
-    }
-  }
-
-  try {
-    await client.query('BEGIN');
-    const txQuery = async <R extends QueryResultRow = QueryResultRow>(sql: string, params: DBParam[] = []) => {
-      let pgSql = sql;
-      let idx = 1;
-      pgSql = pgSql.replace(/\?/g, () => `$${idx++}`);
-      const res = await client.query(pgSql, params as any[]);
-      return res.rows as R[];
-    };
-    const txExec = async (sql: string, params: DBParam[] = []) => {
-      let pgSql = sql;
-      let idx = 1;
-      pgSql = pgSql.replace(/\?/g, () => `$${idx++}`);
-      const res = await client.query(pgSql, params as any[]);
-      return { changes: res.rowCount || 0 };
-    };
-
-    const result = await callback({ query: txQuery as any, execute: txExec as any });
-    await client.query('COMMIT');
-    return result;
-  } catch (err) {
-    try {
-      await client.query('ROLLBACK');
-    } catch (_) {}
-    throw err;
-  } finally {
-    client.release();
+export async function fetchAll(
+  page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: { message: string; code?: string } | null }>,
+  context: string
+): Promise<any[]> {
+  const size = 1000;
+  const rows: any[] = [];
+  for (;;) {
+    const { data, error } = await page(rows.length, rows.length + size - 1);
+    assertNoSupabaseError(error, context);
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < size) return rows;
   }
 }

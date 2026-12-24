@@ -1,5 +1,6 @@
 // Usage (PowerShell): $env:ADMIN_PASSWORD='...'; npm run db:admin-password -- admin
 import { hashPassword } from '../lib/auth';
+import { getSupabaseAdmin, assertNoSupabaseError } from '../lib/db';
 
 const USERS: Record<string, [id: string, fullName: string, role: string]> = {
   admin: ['usr_admin_01', 'Salem Yard Administrator', 'admin'],
@@ -12,16 +13,26 @@ async function main() {
   if (!(username in USERS) || password.length < 12) {
     throw new Error('Pass admin or yardmanager, and set ADMIN_PASSWORD (12+ characters).');
   }
-  // Fail if the database is down instead of writing to the dev in-memory engine.
-  (process.env as Record<string, string>).NODE_ENV = 'production';
-  const { execute } = await import('../lib/db');
+
+  const supabase = getSupabaseAdmin();
   const [id, fullName, role] = USERS[username];
-  await execute(
-    `INSERT INTO admin_users (id, username, password_hash, full_name, role, is_active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, TRUE, NOW(), NOW())
-     ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, updated_at = NOW()`,
-    [id, username, hashPassword(password), fullName, role]
+  const now = new Date().toISOString();
+
+  const { error } = await supabase.from('admin_users').upsert(
+    {
+      id,
+      username,
+      password_hash: hashPassword(password),
+      full_name: fullName,
+      role,
+      is_active: true,
+      created_at: now,
+      updated_at: now,
+    },
+    { onConflict: 'username' }
   );
+
+  assertNoSupabaseError(error, 'setAdminPassword');
   console.log(`Password updated for ${username}.`);
   process.exit(0);
 }
