@@ -4,8 +4,6 @@ import fs from 'fs';
 import path from 'path';
 import { getAuthenticatedUser, verifyMutationOrigin } from '@/lib/auth';
 import { getAdminBillById, deleteDocumentFromBill } from '@/lib/db/bills';
-import { query } from '@/lib/db';
-import { BillDocument } from '@/db/schema';
 import { removeStoredFile } from '@/lib/documents/storage';
 
 export const dynamic = 'force-dynamic';
@@ -34,20 +32,15 @@ export async function GET(
       );
     }
 
-    // Query document ensuring it belongs strictly to this bill
-    const docs = await query<BillDocument>(
-      'SELECT * FROM bill_documents WHERE id = ? AND bill_id = ? AND is_active = TRUE LIMIT 1',
-      [documentId, billId]
-    );
+    // Find active document belonging strictly to this bill
+    const doc = bill.documents?.find((d) => d.id === documentId);
 
-    if (docs.length === 0) {
+    if (!doc) {
       return NextResponse.json(
         { success: false, error: 'Document not found or does not belong to this bill' },
         { status: 404 }
       );
     }
-
-    const doc = docs[0];
 
     // Check file existence on private storage
     if (!fs.existsSync(doc.storage_path)) {

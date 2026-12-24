@@ -8,7 +8,7 @@ Production-grade web platform and real-time yard stock management system for **T
 
 - **Framework:** Next.js 15 (App Router with TypeScript strict mode)
 - **Styling:** Tailwind CSS with custom industrial steel and teal brand tokens
-- **Database:** **PostgreSQL is the sole authoritative database** (`pg` connection pooling with row-level locking)
+- **Database:** **Supabase (PostgreSQL) is the sole authoritative database** (stock and bill writes go through SQL functions with row-level locking). There is no in-memory fallback, so local development needs a Supabase project too.
 - **Inventory Units:** Storage strictly in **Kilograms (`kg`)** with `NUMERIC(14, 3)` precision
 - **Authentication:** Server-side HMAC-SHA256 stateless session cookies (`ts_admin_session`) with native PBKDF2 password hashing
 - **Security:** CSRF origin verification, parameterized queries, and strict public privacy serializers (no raw supplier invoices or commercial purchase pricing leaked)
@@ -62,8 +62,9 @@ cp .env.example .env.local
 
 Required environment variables:
 ```env
-# PostgreSQL Connection URI (PostgreSQL is the sole authoritative database)
-DATABASE_URL=postgresql://postgres:password@localhost:5432/thirupathi_steels
+# Supabase project (Dashboard -> Project Settings -> API)
+NEXT_PUBLIC_SUPABASE_URL="https://your-project-ref.supabase.co"
+SUPABASE_SERVICE_ROLE_KEY=""  # secret: server only, never commit or expose
 
 # Site Configuration
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -80,23 +81,21 @@ ADMIN_SESSION_SECRET="your_secure_random_hmac_secret_here"  # required in produc
 
 ## 🗄️ Database Migrations & Seeding
 
-Migrations are versioned in `db/migrations/` and tracked in `schema_migrations`:
+Run `supabase/schema.sql` once in the Supabase Dashboard -> SQL Editor. It creates the tables and functions and adds the brands, sizes, bays and settings; running it again is safe. `db/migrations/` is the history from before Supabase. Then:
 
 ```bash
-# Run PostgreSQL migrations
+# Check that every table is reachable
 npm run db:migrate
 
-# Seed approved catalog & baseline inventory
-npm run db:seed
+# Set a staff password (PowerShell; 12+ characters; admin or yardmanager)
+$env:ADMIN_PASSWORD='...'; npm run db:admin-password -- admin
 ```
 
 ### PostgreSQL Backup & Recovery Procedures
 ```bash
-# Backup production database
-pg_dump -U postgres -d thirupathi_steels -F c -b -v -f ./backup_thirupathi_steels.dump
-
-# Restore database from backup
-pg_restore -U postgres -d thirupathi_steels -v ./backup_thirupathi_steels.dump
+# Use the connection string from the Supabase Dashboard -> Connect
+pg_dump "$SUPABASE_DB_URL" -n public -F c -f ./backup_thirupathi_steels.dump
+pg_restore -d "$SUPABASE_DB_URL" ./backup_thirupathi_steels.dump
 ```
 
 ---

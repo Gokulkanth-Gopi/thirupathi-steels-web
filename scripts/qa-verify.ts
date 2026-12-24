@@ -24,22 +24,17 @@ async function runQaTestSuite() {
   }
 
   // ----------------------------------------------------
-  // TEST GROUP 1: Database Architecture (PostgreSQL Enforcement)
+  // TEST GROUP 1: Database Architecture (Supabase)
   // ----------------------------------------------------
   console.log('--- 1. DATABASE ARCHITECTURE AUDIT ---');
   const dbIndexContent = fs.readFileSync(path.resolve(process.cwd(), 'lib/db/index.ts'), 'utf8');
   assert('lib/db/index.ts has no better-sqlite3 import', !dbIndexContent.includes('better-sqlite3'));
   assert('lib/db/index.ts has no getSqliteDb() fallback', !dbIndexContent.includes('getSqliteDb'));
-  assert('lib/db/index.ts enforces PostgreSQL pg.Pool', dbIndexContent.includes("from 'pg'") && dbIndexContent.includes('Pool'));
-  assert('lib/db/index.ts rejects non-PostgreSQL protocols', dbIndexContent.includes('isPostgres'));
+  assert('lib/db/index.ts uses the Supabase client', dbIndexContent.includes("from '@supabase/supabase-js'"));
+  assert('lib/db/index.ts requires the service role key', dbIndexContent.includes('SUPABASE_SERVICE_ROLE_KEY'));
 
   const pkgContent = fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8');
   assert('package.json has no better-sqlite3 dependency', !pkgContent.includes('better-sqlite3'));
-
-  const envLocal = fs.existsSync(path.resolve(process.cwd(), '.env.local'))
-    ? fs.readFileSync(path.resolve(process.cwd(), '.env.local'), 'utf8')
-    : '';
-  assert('.env.local configures postgresql:// URI', envLocal.includes('postgresql://') && !envLocal.includes('sqlite:'));
 
   const sqliteFileExists = fs.existsSync(path.resolve(process.cwd(), 'db/thirupathi_steels.db'));
   assert('SQLite database file db/thirupathi_steels.db does not exist', !sqliteFileExists);

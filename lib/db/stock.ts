@@ -1,4 +1,4 @@
-import { query, execute, withTransaction } from './index';
+import { getSupabaseAdmin, assertNoSupabaseError, fetchAll } from './index';
 import {
   StockStatus,
   StockMovementType,
@@ -26,6 +26,11 @@ export function calculateStockStatus(quantityKg: number, lowStockKg = 1500): Sto
   return 'in_stock';
 }
 
+function unwrapSingle<T>(val: T | T[] | null | undefined): T | null {
+  if (!val) return null;
+  return Array.isArray(val) ? val[0] ?? null : val;
+}
+
 /**
  * Public Customer-Facing Stock Listing
  * Excludes all confidential supplier, purchase price, and internal documents
@@ -36,70 +41,88 @@ export async function getPublicStockLots(options?: {
   status?: string;
   search?: string;
 }): Promise<PublicStockLot[]> {
-  let sql = `
-    SELECT 
-      sl.id,
-      sl.lot_number,
-      sl.brand_id,
-      b.name AS brand_name,
-      b.category AS brand_category,
-      sl.diameter_id,
-      d.diameter_mm,
-      sl.grade,
-      sl.quantity_kg,
-      ROUND(sl.quantity_kg / 1000.0, 3) AS quantity_mt,
-      sl.location,
-      sl.bay_number,
-      sl.stock_status,
-      sl.updated_at AS last_updated
-    FROM stock_lots sl
-    JOIN brands b ON sl.brand_id = b.id
-    JOIN diameters d ON sl.diameter_id = d.id
-    WHERE sl.is_active = TRUE
-  `;
+  const supabase = getSupabaseAdmin();
+  let req = supabase
+    .from('stock_lots')
+    .select(
+      `
+      id,
+      lot_number,
+      brand_id,
+      diameter_id,
+      grade,
+      quantity_kg,
+      location,
+      bay_number,
+      stock_status,
+      updated_at,
+      brands!inner(name, category, display_order),
+      diameters!inner(diameter_mm)
+    `
+    )
+    .eq('is_active', true);
 
-  const params: (string | number)[] = [];
-
-  if (options?.brand && options.brand !== 'All') {
-    sql += ' AND (b.id = ? OR b.name = ?)';
-    params.push(options.brand.toLowerCase(), options.brand);
+  if (options?.status && options.status !== 'all') {
+    req = req.eq('stock_status', options.status);
   }
 
   if (options?.diameter) {
-    sql += ' AND d.diameter_mm = ?';
-    params.push(options.diameter);
+    req = req.eq('diameters.diameter_mm', options.diameter);
   }
 
-  if (options?.status && options.status !== 'all') {
-    sql += ' AND sl.stock_status = ?';
-    params.push(options.status);
+  const ordered = req.order('quantity_kg', { ascending: false }).order('id');
+  const data = await fetchAll((from, to) => ordered.range(from, to), 'getPublicStockLots');
+
+  let mapped = data.map((r: any) => {
+    const brandObj = unwrapSingle<any>(r.brands);
+    const diaObj = unwrapSingle<any>(r.diameters);
+    const qtyKg = Number(r.quantity_kg || 0);
+    return {
+      id: r.id,
+      lot_number: r.lot_number,
+      brand_id: r.brand_id,
+      brand_name: brandObj?.name || '',
+      brand_category: brandObj?.category || '',
+      brand_display_order: Number(brandObj?.display_order || 0),
+      diameter_id: r.diameter_id,
+      diameter_mm: Number(diaObj?.diameter_mm || 0),
+      grade: r.grade,
+      quantity_kg: qtyKg,
+      quantity_mt: Number((qtyKg / 1000.0).toFixed(3)),
+      location: r.location,
+      bay_number: r.bay_number || null,
+      stock_status: r.stock_status as StockStatus,
+      last_updated: r.updated_at,
+    };
+  });
+
+  if (options?.brand && options.brand !== 'All') {
+    const targetLower = options.brand.toLowerCase();
+    mapped = mapped.filter(
+      (r) => r.brand_id.toLowerCase() === targetLower || r.brand_name === options.brand
+    );
   }
 
   if (options?.search) {
-    sql += ' AND (b.name ILIKE ? OR sl.lot_number ILIKE ? OR sl.grade ILIKE ? OR sl.location ILIKE ?)';
-    const term = `%${options.search}%`;
-    params.push(term, term, term, term);
+    const term = options.search.toLowerCase();
+    mapped = mapped.filter(
+      (r) =>
+        r.brand_name.toLowerCase().includes(term) ||
+        r.lot_number.toLowerCase().includes(term) ||
+        r.grade.toLowerCase().includes(term) ||
+        r.location.toLowerCase().includes(term)
+    );
   }
 
-  sql += ' ORDER BY sl.quantity_kg DESC, b.display_order ASC, d.diameter_mm ASC';
+  mapped.sort((a, b) => {
+    if (b.quantity_kg !== a.quantity_kg) return b.quantity_kg - a.quantity_kg;
+    if (a.brand_display_order !== b.brand_display_order) {
+      return a.brand_display_order - b.brand_display_order;
+    }
+    return a.diameter_mm - b.diameter_mm;
+  });
 
-  const rows = await query<any>(sql, params);
-  return rows.map((r) => ({
-    id: r.id,
-    lot_number: r.lot_number,
-    brand_id: r.brand_id,
-    brand_name: r.brand_name,
-    brand_category: r.brand_category,
-    diameter_id: r.diameter_id,
-    diameter_mm: Number(r.diameter_mm),
-    grade: r.grade,
-    quantity_kg: Number(r.quantity_kg),
-    quantity_mt: Number(r.quantity_mt),
-    location: r.location,
-    bay_number: r.bay_number || null,
-    stock_status: r.stock_status as StockStatus,
-    last_updated: r.last_updated,
-  }));
+  return mapped.map(({ brand_display_order: _, ...rest }) => rest);
 }
 
 /**
@@ -114,79 +137,103 @@ export async function getPublicStockSummaryMetrics(): Promise<{
   outOfStockLotsCount: number;
   lastUpdated: string;
 }> {
-  const stats = await query<{
-    total_kg: number;
-    total_lots: number;
-    in_stock_count: number;
-    low_stock_count: number;
-    out_of_stock_count: number;
-    latest_update: string;
-  }>(`
-    SELECT 
-      COALESCE(SUM(quantity_kg), 0) AS total_kg,
-      COUNT(id) AS total_lots,
-      COALESCE(SUM(CASE WHEN stock_status = 'in_stock' THEN 1 ELSE 0 END), 0) AS in_stock_count,
-      COALESCE(SUM(CASE WHEN stock_status = 'low_stock' THEN 1 ELSE 0 END), 0) AS low_stock_count,
-      COALESCE(SUM(CASE WHEN stock_status = 'out_of_stock' THEN 1 ELSE 0 END), 0) AS out_of_stock_count,
-      MAX(updated_at) AS latest_update
-    FROM stock_lots
-    WHERE is_active = TRUE
-  `);
+  const supabase = getSupabaseAdmin();
+  const data = await fetchAll(
+    (from, to) =>
+      supabase
+        .from('stock_lots')
+        .select('quantity_kg, stock_status, updated_at')
+        .eq('is_active', true)
+        .order('id')
+        .range(from, to),
+    'getPublicStockSummaryMetrics'
+  );
 
-  const row = stats[0];
-  const totalKg = Number(row?.total_kg || 0);
+  let totalKg = 0;
+  let inStockCount = 0;
+  let lowStockCount = 0;
+  let outOfStockCount = 0;
+  let latestUpdate = '';
+
+  for (const r of data) {
+    totalKg += Number(r.quantity_kg || 0);
+    if (r.stock_status === 'in_stock') inStockCount++;
+    else if (r.stock_status === 'low_stock') lowStockCount++;
+    else if (r.stock_status === 'out_of_stock') outOfStockCount++;
+
+    if (r.updated_at && (!latestUpdate || r.updated_at > latestUpdate)) {
+      latestUpdate = r.updated_at;
+    }
+  }
 
   return {
     totalQuantityKg: totalKg,
     totalQuantityMt: Number((totalKg / 1000.0).toFixed(3)),
-    totalLotsCount: Number(row?.total_lots || 0),
-    inStockLotsCount: Number(row?.in_stock_count || 0),
-    lowStockLotsCount: Number(row?.low_stock_count || 0),
-    outOfStockLotsCount: Number(row?.out_of_stock_count || 0),
-    lastUpdated: row?.latest_update || new Date().toISOString(),
+    totalLotsCount: data.length,
+    inStockLotsCount: inStockCount,
+    lowStockLotsCount: lowStockCount,
+    outOfStockLotsCount: outOfStockCount,
+    lastUpdated: latestUpdate || new Date().toISOString(),
   };
 }
 
 /**
- * Admin: Retrieve all lots including batch metadata and movement count
+ * Admin: Retrieve all lots including batch metadata
  */
 export async function getAdminStockLots(): Promise<any[]> {
-  const sql = `
-    SELECT 
-      sl.*,
-      b.name AS brand_name,
-      d.diameter_mm,
-      ROUND(sl.quantity_kg / 1000.0, 3) AS quantity_mt
-    FROM stock_lots sl
-    JOIN brands b ON sl.brand_id = b.id
-    JOIN diameters d ON sl.diameter_id = d.id
-    ORDER BY sl.updated_at DESC
-  `;
-  return query(sql);
+  const supabase = getSupabaseAdmin();
+  const data = await fetchAll(
+    (from, to) =>
+      supabase
+        .from('stock_lots')
+        .select('*, brands(name), diameters(diameter_mm)')
+        .order('updated_at', { ascending: false })
+        .order('id')
+        .range(from, to),
+    'getAdminStockLots'
+  );
+
+  return data.map((r: any) => {
+    const brandObj = unwrapSingle<any>(r.brands);
+    const diaObj = unwrapSingle<any>(r.diameters);
+    const { brands: _b, diameters: _d, ...rest } = r;
+    return {
+      ...rest,
+      brand_name: brandObj?.name || '',
+      diameter_mm: diaObj?.diameter_mm !== undefined ? Number(diaObj.diameter_mm) : 0,
+      quantity_mt: Number((Number(r.quantity_kg || 0) / 1000.0).toFixed(3)),
+    };
+  });
 }
 
 /**
  * Admin: Retrieve single stock lot by ID with brand and diameter details
  */
 export async function getStockLotById(lotId: string): Promise<any | null> {
-  const sql = `
-    SELECT 
-      sl.*,
-      b.name AS brand_name,
-      d.diameter_mm,
-      ROUND(sl.quantity_kg / 1000.0, 3) AS quantity_mt
-    FROM stock_lots sl
-    JOIN brands b ON sl.brand_id = b.id
-    JOIN diameters d ON sl.diameter_id = d.id
-    WHERE sl.id = ?
-    LIMIT 1
-  `;
-  const rows = await query(sql, [lotId]);
-  return rows[0] || null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('stock_lots')
+    .select('*, brands(name), diameters(diameter_mm)')
+    .eq('id', lotId)
+    .maybeSingle();
+
+  assertNoSupabaseError(error, 'getStockLotById');
+  if (!data) return null;
+
+  const brandObj = unwrapSingle<any>((data as any).brands);
+  const diaObj = unwrapSingle<any>((data as any).diameters);
+  const { brands: _b, diameters: _d, ...rest } = data as any;
+
+  return {
+    ...rest,
+    brand_name: brandObj?.name || '',
+    diameter_mm: diaObj?.diameter_mm !== undefined ? Number(diaObj.diameter_mm) : 0,
+    quantity_mt: Number((Number(rest.quantity_kg || 0) / 1000.0).toFixed(3)),
+  };
 }
 
 /**
- * Admin: Create a new stock lot with initial movement audit within an atomic transaction
+ * Admin: Create a new stock lot with initial movement audit via atomic Supabase RPC
  */
 export async function createStockLotWithMovement(
   input: {
@@ -203,99 +250,37 @@ export async function createStockLotWithMovement(
   },
   actor: { name: string; id?: string }
 ): Promise<StockLot> {
-  const { low_stock_threshold_kg: lowStockKg } = await getYardSettings();
-  return withTransaction(async ({ query: txQuery, execute: txExec }) => {
-    // 1. Idempotency Check
-    if (input.idempotencyKey) {
-      const existing = await txQuery<{ lot_id: string }>(
-        'SELECT lot_id FROM stock_movements WHERE idempotency_key = ? LIMIT 1',
-        [input.idempotencyKey]
-      );
-      if (existing.length > 0) {
-        const lot = await txQuery<StockLot>('SELECT * FROM stock_lots WHERE id = ?', [existing[0].lot_id]);
-        return lot[0];
-      }
-    }
+  const supabase = getSupabaseAdmin();
+  const lotId = `lot_${crypto.randomUUID()}`;
+  const movementId = `mov_${crypto.randomUUID()}`;
+  const timestampStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+  const randomHex = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const lotNumber = `TS-${timestampStr}-${input.diameterMm}MM-${randomHex}`;
 
-    // 2. Resolve Brand and Diameter IDs
-    const brandRows = await txQuery<{ id: string; name: string }>(
-      'SELECT id, name FROM brands WHERE id = ? OR name ILIKE ? LIMIT 1',
-      [input.brandId.toLowerCase(), input.brandId]
-    );
-    if (brandRows.length === 0) {
-      throw new Error(`Approved brand '${input.brandId}' not found.`);
-    }
-    const resolvedBrandId = brandRows[0].id;
-
-    const diameterRows = await txQuery<{ id: string; diameter_mm: number }>(
-      'SELECT id, diameter_mm FROM diameters WHERE diameter_mm = ? LIMIT 1',
-      [input.diameterMm]
-    );
-    if (diameterRows.length === 0) {
-      throw new Error(`Supported diameter '${input.diameterMm} mm' not found.`);
-    }
-    const resolvedDiameterId = diameterRows[0].id;
-
-    // 3. Generate Lot Number and UUID
-    const lotId = `lot_${crypto.randomUUID()}`;
-    const timestampStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
-    const randomHex = crypto.randomBytes(2).toString('hex').toUpperCase();
-    const lotNumber = `TS-${timestampStr}-${input.diameterMm}MM-${randomHex}`;
-
-    const status = calculateStockStatus(input.quantityKg, lowStockKg);
-    const now = new Date().toISOString();
-
-    // 4. Insert into stock_lots
-    await txExec(
-      `INSERT INTO stock_lots (
-        id, lot_number, brand_id, diameter_id, grade, quantity_kg, 
-        location, bay_number, mfg_batch_no, stock_status, is_active, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?)`,
-      [
-        lotId,
-        lotNumber,
-        resolvedBrandId,
-        resolvedDiameterId,
-        input.grade || 'Fe 550D',
-        input.quantityKg,
-        input.location || 'Salem Main Yard',
-        input.bayNumber || null,
-        input.mfgBatchNo || null,
-        status,
-        now,
-        now,
-      ]
-    );
-
-    // 5. Insert initial movement record
-    const movementId = `mov_${crypto.randomUUID()}`;
-    await txExec(
-      `INSERT INTO stock_movements (
-        id, lot_id, movement_type, quantity_delta_kg, previous_quantity_kg, 
-        new_quantity_kg, reason, reference_no, idempotency_key, performed_by, performed_by_id, created_at
-      ) VALUES (?, ?, 'initial_entry', ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        movementId,
-        lotId,
-        input.quantityKg,
-        input.quantityKg,
-        input.reason,
-        input.referenceNo || null,
-        input.idempotencyKey || null,
-        actor.name,
-        actor.id || null,
-        now,
-      ]
-    );
-
-    const created = await txQuery<StockLot>('SELECT * FROM stock_lots WHERE id = ?', [lotId]);
-    return created[0];
+  const { data, error } = await supabase.rpc('rpc_create_stock_lot_with_movement', {
+    p_lot_id: lotId,
+    p_lot_number: lotNumber,
+    p_brand_input: input.brandId,
+    p_diameter_mm: input.diameterMm,
+    p_grade: input.grade || 'Fe 550D',
+    p_quantity_kg: input.quantityKg,
+    p_location: input.location || 'Salem Main Yard',
+    p_bay_number: input.bayNumber || null,
+    p_mfg_batch_no: input.mfgBatchNo || null,
+    p_reason: input.reason,
+    p_reference_no: input.referenceNo || null,
+    p_idempotency_key: input.idempotencyKey || null,
+    p_actor_name: actor.name,
+    p_actor_id: actor.id || null,
+    p_movement_id: movementId,
   });
+
+  assertNoSupabaseError(error, 'createStockLotWithMovement');
+  return data as StockLot;
 }
 
 /**
- * Admin: Adjust stock quantity with PostgreSQL row-level locking (SELECT FOR UPDATE)
- * Prevents race conditions and lost updates
+ * Admin: Adjust stock quantity with PostgreSQL row-level locking via atomic Supabase RPC
  */
 export async function adjustStockLotWithLock(
   lotId: string,
@@ -309,106 +294,39 @@ export async function adjustStockLotWithLock(
   },
   actor: { name: string; id?: string }
 ): Promise<StockLot> {
-  const { low_stock_threshold_kg: lowStockKg } = await getYardSettings();
-  return withTransaction(async ({ query: txQuery, execute: txExec }) => {
-    // 1. Idempotency Check
-    if (input.idempotencyKey) {
-      const existing = await txQuery<{ lot_id: string }>(
-        'SELECT lot_id FROM stock_movements WHERE idempotency_key = ? LIMIT 1',
-        [input.idempotencyKey]
-      );
-      if (existing.length > 0) {
-        const lot = await txQuery<StockLot>('SELECT * FROM stock_lots WHERE id = ?', [existing[0].lot_id]);
-        return lot[0];
-      }
-    }
+  const supabase = getSupabaseAdmin();
+  const movementId = `mov_${crypto.randomUUID()}`;
 
-    // 2. Row-Level Lock on target lot
-    const lockedRows = await txQuery<StockLot>(
-      'SELECT * FROM stock_lots WHERE id = ? FOR UPDATE',
-      [lotId]
-    );
-
-    if (lockedRows.length === 0) {
-      throw new Error(`Stock lot with ID '${lotId}' does not exist.`);
-    }
-
-    const currentLot = lockedRows[0];
-    const previousQuantity = Number(currentLot.quantity_kg);
-    let newQuantity: number;
-    let delta: number;
-
-    if (input.adjustmentType === 'set') {
-      newQuantity = input.quantityKg;
-      delta = newQuantity - previousQuantity;
-    } else if (input.adjustmentType === 'add') {
-      delta = input.quantityKg;
-      newQuantity = previousQuantity + delta;
-    } else if (input.adjustmentType === 'subtract') {
-      delta = -input.quantityKg;
-      newQuantity = previousQuantity - input.quantityKg;
-    } else {
-      throw new Error('Invalid adjustment type.');
-    }
-
-    // Prevent negative quantities
-    if (newQuantity < 0) {
-      throw new Error(
-        `Overselling / negative stock rejected: Current stock is ${previousQuantity} kg; deduction of ${Math.abs(
-          delta
-        )} kg would result in ${newQuantity} kg.`
-      );
-    }
-
-    const newStatus = calculateStockStatus(newQuantity, lowStockKg);
-    const now = new Date().toISOString();
-
-    // 3. Update stock_lots
-    await txExec(
-      `UPDATE stock_lots 
-       SET quantity_kg = ?, stock_status = ?, updated_at = ? 
-       WHERE id = ?`,
-      [newQuantity, newStatus, now, lotId]
-    );
-
-    // 4. Record stock movement
-    const movementId = `mov_${crypto.randomUUID()}`;
-    await txExec(
-      `INSERT INTO stock_movements (
-        id, lot_id, movement_type, quantity_delta_kg, previous_quantity_kg, 
-        new_quantity_kg, reason, reference_no, idempotency_key, performed_by, performed_by_id, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        movementId,
-        lotId,
-        input.movementType || 'yard_adjustment',
-        delta,
-        previousQuantity,
-        newQuantity,
-        input.reason,
-        input.referenceNo || null,
-        input.idempotencyKey || null,
-        actor.name,
-        actor.id || null,
-        now,
-      ]
-    );
-
-    const updated = await txQuery<StockLot>('SELECT * FROM stock_lots WHERE id = ?', [lotId]);
-    return updated[0];
+  const { data, error } = await supabase.rpc('rpc_adjust_stock_lot_with_lock', {
+    p_lot_id: lotId,
+    p_adjustment_type: input.adjustmentType,
+    p_quantity_kg: input.quantityKg,
+    p_reason: input.reason,
+    p_movement_type: input.movementType || 'yard_adjustment',
+    p_reference_no: input.referenceNo || null,
+    p_idempotency_key: input.idempotencyKey || null,
+    p_actor_name: actor.name,
+    p_actor_id: actor.id || null,
+    p_movement_id: movementId,
   });
+
+  assertNoSupabaseError(error, 'adjustStockLotWithLock');
+  return data as StockLot;
 }
 
 /**
  * Retrieve movement history for a lot
  */
 export async function getStockLotMovements(lotId: string): Promise<StockMovement[]> {
-  const sql = `
-    SELECT * FROM stock_movements 
-    WHERE lot_id = ? 
-    ORDER BY created_at DESC
-  `;
-  return query<StockMovement>(sql, [lotId]);
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('stock_movements')
+    .select('*')
+    .eq('lot_id', lotId)
+    .order('created_at', { ascending: false });
+
+  assertNoSupabaseError(error, 'getStockLotMovements');
+  return (data || []) as StockMovement[];
 }
 
 /**
@@ -429,7 +347,7 @@ export async function getLiveStockOverview(options?: {
   return lots.map((lot) => ({
     id: lot.id,
     product_id: lot.diameter_id,
-    quantity: lot.quantity_mt, // Return in MT for legacy display
+    quantity: lot.quantity_mt,
     quantity_kg: lot.quantity_kg,
     unit: 'Tons',
     location: lot.location,
@@ -445,8 +363,8 @@ export async function getLiveStockOverview(options?: {
     brand: lot.brand_name,
     product_image: '/images/products/rebar-bundle.jpg',
     bill_number: lot.lot_number,
-    bill_supplier: null, // Strictly redacted
-    bill_image_url: null, // Strictly redacted
+    bill_supplier: null,
+    bill_image_url: null,
     bill_date: lot.last_updated.slice(0, 10),
     diameter_mm: lot.diameter_mm,
   }));
@@ -498,85 +416,96 @@ export async function getAllStockMovements(options?: {
   limit?: number;
   offset?: number;
 }): Promise<{ movements: DetailedStockMovement[]; totalCount: number }> {
-  let sql = `
-    SELECT 
-      m.id,
-      m.lot_id,
-      COALESCE(l.lot_number, 'UNKNOWN') AS lot_number,
-      COALESCE(l.brand_id, '') AS brand_id,
-      COALESCE(b.name, 'Yard Rebar') AS brand_name,
-      COALESCE(d.diameter_mm, 0) AS diameter_mm,
-      COALESCE(l.grade, 'Fe 550D') AS grade,
-      l.bay_number,
-      m.movement_type,
-      m.quantity_delta_kg,
-      ROUND(m.quantity_delta_kg / 1000.0, 3) AS quantity_delta_mt,
-      m.previous_quantity_kg,
-      m.new_quantity_kg,
-      m.reason,
-      m.reference_no,
-      m.performed_by,
-      m.created_at
-    FROM stock_movements m
-    LEFT JOIN stock_lots l ON m.lot_id = l.id
-    LEFT JOIN brands b ON l.brand_id = b.id
-    LEFT JOIN diameters d ON l.diameter_id = d.id
-    WHERE 1=1
-  `;
-
-  const params: (string | number)[] = [];
-
-  if (options?.lotId) {
-    sql += ' AND m.lot_id = ?';
-    params.push(options.lotId);
-  }
-
-  if (options?.type && options.type !== 'all') {
-    sql += ' AND m.movement_type = ?';
-    params.push(options.type);
-  }
-
-  if (options?.search) {
-    sql += ' AND (l.lot_number ILIKE ? OR b.name ILIKE ? OR m.reason ILIKE ? OR m.reference_no ILIKE ? OR m.performed_by ILIKE ?)';
-    const term = `%${options.search}%`;
-    params.push(term, term, term, term, term);
-  }
-
-  // Count total matching
-  const countSql = `SELECT COUNT(*) as count FROM (${sql}) AS sub`;
-  const countRes = await query<{ count: number }>(countSql, params);
-  const totalCount = Number(countRes[0]?.count || 0);
-
-  sql += ' ORDER BY m.created_at DESC';
-
+  const supabase = getSupabaseAdmin();
   const limit = options?.limit || 50;
   const offset = options?.offset || 0;
-  sql += ' LIMIT ? OFFSET ?';
-  params.push(limit, offset);
 
-  const rows = await query<any>(sql, params);
+  let req = supabase
+    .from('stock_movements')
+    .select(
+      `
+      *,
+      stock_lots(
+        lot_number,
+        brand_id,
+        grade,
+        bay_number,
+        brands(name),
+        diameters(diameter_mm)
+      )
+    `,
+      { count: 'exact' }
+    );
 
-  const movements: DetailedStockMovement[] = rows.map((r) => ({
-    id: r.id,
-    lot_id: r.lot_id,
-    lot_number: r.lot_number,
-    brand_id: r.brand_id,
-    brand_name: r.brand_name,
-    diameter_mm: Number(r.diameter_mm),
-    grade: r.grade,
-    bay_number: r.bay_number || null,
-    movement_type: r.movement_type as StockMovementType,
-    quantity_delta_kg: Number(r.quantity_delta_kg),
-    quantity_delta_mt: Number(r.quantity_delta_mt),
-    previous_quantity_kg: Number(r.previous_quantity_kg),
-    new_quantity_kg: Number(r.new_quantity_kg),
-    reason: r.reason,
-    reference_no: r.reference_no,
-    performed_by: r.performed_by,
-    created_at: r.created_at,
-  }));
+  if (options?.lotId) {
+    req = req.eq('lot_id', options.lotId);
+  }
+  if (options?.type && options.type !== 'all') {
+    req = req.eq('movement_type', options.type);
+  }
 
-  return { movements, totalCount };
+  req = req.order('created_at', { ascending: false }).order('id');
+
+  // When search spans joined columns, fetch matching base rows then filter + paginate in JS.
+  let data: any[];
+  let count: number | null = null;
+  if (options?.search) {
+    data = await fetchAll((from, to) => req.range(from, to), 'getAllStockMovements');
+  } else {
+    const page = await req.range(offset, offset + limit - 1);
+    assertNoSupabaseError(page.error, 'getAllStockMovements');
+    data = page.data || [];
+    count = page.count;
+  }
+
+  let movements: DetailedStockMovement[] = data.map((r: any) => {
+    const lotObj = unwrapSingle<any>(r.stock_lots);
+    const brandObj = unwrapSingle<any>(lotObj?.brands);
+    const diaObj = unwrapSingle<any>(lotObj?.diameters);
+    const deltaKg = Number(r.quantity_delta_kg || 0);
+
+    return {
+      id: r.id,
+      lot_id: r.lot_id,
+      lot_number: lotObj?.lot_number || 'UNKNOWN',
+      brand_id: lotObj?.brand_id || '',
+      brand_name: brandObj?.name || 'Yard Rebar',
+      diameter_mm: Number(diaObj?.diameter_mm || 0),
+      grade: lotObj?.grade || 'Fe 550D',
+      bay_number: lotObj?.bay_number || null,
+      movement_type: r.movement_type as StockMovementType,
+      quantity_delta_kg: deltaKg,
+      quantity_delta_mt: Number((deltaKg / 1000.0).toFixed(3)),
+      previous_quantity_kg: Number(r.previous_quantity_kg || 0),
+      new_quantity_kg: Number(r.new_quantity_kg || 0),
+      reason: r.reason,
+      reference_no: r.reference_no || null,
+      performed_by: r.performed_by,
+      created_at: r.created_at,
+    };
+  });
+
+  if (options?.search) {
+    const term = options.search.toLowerCase();
+    movements = movements.filter(
+      (m) =>
+        m.lot_number.toLowerCase().includes(term) ||
+        m.brand_name.toLowerCase().includes(term) ||
+        m.reason.toLowerCase().includes(term) ||
+        (m.reference_no || '').toLowerCase().includes(term) ||
+        m.performed_by.toLowerCase().includes(term)
+    );
+    const totalCount = movements.length;
+    return {
+      movements: movements.slice(offset, offset + limit),
+      totalCount,
+    };
+  }
+
+  return {
+    movements,
+    totalCount: Number(count || movements.length),
+  };
 }
 
 export interface YardBayRow {
@@ -623,23 +552,20 @@ export interface YardBayStatus {
 
 export async function getAllYardBaysRaw(): Promise<YardBayRow[]> {
   try {
-    const rows = await query<YardBayRow>(`
-      SELECT 
-        id, 
-        bay_code, 
-        name, 
-        section, 
-        primary_diameters, 
-        ROUND(max_capacity_mt, 2) AS max_capacity_mt, 
-        display_order, 
-        is_active, 
-        notes, 
-        created_at, 
-        updated_at
-      FROM yard_bays
-      ORDER BY display_order ASC, bay_code ASC
-    `);
-    return rows;
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from('yard_bays')
+      .select(
+        'id, bay_code, name, section, primary_diameters, max_capacity_mt, display_order, is_active, notes, created_at, updated_at'
+      )
+      .order('display_order', { ascending: true })
+      .order('bay_code', { ascending: true });
+
+    assertNoSupabaseError(error, 'getAllYardBaysRaw');
+    return (data || []).map((b: any) => ({
+      ...b,
+      max_capacity_mt: Number(Number(b.max_capacity_mt || 0).toFixed(2)),
+    })) as YardBayRow[];
   } catch (err) {
     console.warn('yard_bays table query failed, falling back:', err);
     return [];
@@ -647,52 +573,38 @@ export async function getAllYardBaysRaw(): Promise<YardBayRow[]> {
 }
 
 export async function getYardBayById(id: string): Promise<YardBayRow | null> {
-  const cleanId = String(id).trim();
-  const rows = await query<YardBayRow>(`
-    SELECT 
-      id, 
-      bay_code, 
-      name, 
-      section, 
-      primary_diameters, 
-      ROUND(max_capacity_mt, 2) AS max_capacity_mt, 
-      display_order, 
-      is_active, 
-      notes, 
-      created_at, 
-      updated_at
-    FROM yard_bays
-    WHERE LOWER(id) = LOWER(?) OR LOWER(bay_code) = LOWER(?)
-    LIMIT 1
-  `, [cleanId, cleanId]);
-  return rows[0] || null;
+  const cleanLower = String(id).trim().toLowerCase();
+  const allBays = await getAllYardBaysRaw();
+  return (
+    allBays.find(
+      (b) => b.id.toLowerCase() === cleanLower || b.bay_code.toLowerCase() === cleanLower
+    ) || null
+  );
 }
 
 export async function createYardBay(input: YardBayInput): Promise<YardBayRow> {
+  const supabase = getSupabaseAdmin();
   const id = `bay-${input.bayCode.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString(36)}`;
   const now = new Date().toISOString();
   const primaryDiametersStr = Array.isArray(input.primaryDiameters)
     ? input.primaryDiameters.join(',')
     : String(input.primaryDiameters || '');
 
-  await execute(`
-    INSERT INTO yard_bays (
-      id, bay_code, name, section, primary_diameters, max_capacity_mt, display_order, is_active, notes, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `, [
+  const { error } = await supabase.from('yard_bays').insert({
     id,
-    input.bayCode.trim(),
-    input.name.trim(),
-    input.section.trim(),
-    primaryDiametersStr,
-    Number(input.maxCapacityMt) || 45,
-    Number(input.displayOrder) || 0,
-    input.isActive !== undefined ? Boolean(input.isActive) : true,
-    input.notes ? input.notes.trim() : null,
-    now,
-    now,
-  ]);
+    bay_code: input.bayCode.trim(),
+    name: input.name.trim(),
+    section: input.section.trim(),
+    primary_diameters: primaryDiametersStr,
+    max_capacity_mt: Number(input.maxCapacityMt) || 45,
+    display_order: Number(input.displayOrder) || 0,
+    is_active: input.isActive !== undefined ? Boolean(input.isActive) : true,
+    notes: input.notes ? input.notes.trim() : null,
+    created_at: now,
+    updated_at: now,
+  });
 
+  assertNoSupabaseError(error, 'createYardBay');
   const created = await getYardBayById(id);
   if (!created) throw new Error('Failed to retrieve newly created yard bay');
   return created;
@@ -704,43 +616,41 @@ export async function updateYardBay(id: string, input: Partial<YardBayInput>): P
     throw new Error(`Yard bay with ID "${id}" not found`);
   }
 
+  const supabase = getSupabaseAdmin();
   const bayCode = input.bayCode !== undefined ? input.bayCode.trim() : existing.bay_code;
   const name = input.name !== undefined ? input.name.trim() : existing.name;
   const section = input.section !== undefined ? input.section.trim() : existing.section;
-  const primaryDiameters = input.primaryDiameters !== undefined
-    ? (Array.isArray(input.primaryDiameters) ? input.primaryDiameters.join(',') : String(input.primaryDiameters))
-    : existing.primary_diameters;
-  const maxCapacityMt = input.maxCapacityMt !== undefined ? Number(input.maxCapacityMt) : Number(existing.max_capacity_mt);
-  const displayOrder = input.displayOrder !== undefined ? Number(input.displayOrder) : existing.display_order;
+  const primaryDiameters =
+    input.primaryDiameters !== undefined
+      ? Array.isArray(input.primaryDiameters)
+        ? input.primaryDiameters.join(',')
+        : String(input.primaryDiameters)
+      : existing.primary_diameters;
+  const maxCapacityMt =
+    input.maxCapacityMt !== undefined ? Number(input.maxCapacityMt) : Number(existing.max_capacity_mt);
+  const displayOrder =
+    input.displayOrder !== undefined ? Number(input.displayOrder) : existing.display_order;
   const isActive = input.isActive !== undefined ? Boolean(input.isActive) : existing.is_active;
-  const notes = input.notes !== undefined ? (input.notes ? input.notes.trim() : null) : existing.notes;
+  const notes =
+    input.notes !== undefined ? (input.notes ? input.notes.trim() : null) : existing.notes;
   const now = new Date().toISOString();
 
-  await execute(`
-    UPDATE yard_bays SET
-      bay_code = ?,
-      name = ?,
-      section = ?,
-      primary_diameters = ?,
-      max_capacity_mt = ?,
-      display_order = ?,
-      is_active = ?,
-      notes = ?,
-      updated_at = ?
-    WHERE id = ?
-  `, [
-    bayCode,
-    name,
-    section,
-    primaryDiameters,
-    maxCapacityMt,
-    displayOrder,
-    isActive,
-    notes,
-    now,
-    existing.id,
-  ]);
+  const { error } = await supabase
+    .from('yard_bays')
+    .update({
+      bay_code: bayCode,
+      name,
+      section,
+      primary_diameters: primaryDiameters,
+      max_capacity_mt: maxCapacityMt,
+      display_order: displayOrder,
+      is_active: isActive,
+      notes,
+      updated_at: now,
+    })
+    .eq('id', existing.id);
 
+  assertNoSupabaseError(error, 'updateYardBay');
   const updated = await getYardBayById(existing.id);
   if (!updated) throw new Error('Failed to retrieve updated yard bay');
   return updated;
@@ -752,18 +662,28 @@ export async function deleteYardBay(id: string): Promise<{ success: boolean; mes
     throw new Error(`Yard bay with ID "${id}" not found`);
   }
 
-  // Safety check: verify if any active stock lot is located in this bay
-  const activeLots = await query<{ count: number }>(`
-    SELECT COUNT(*) as count FROM stock_lots 
-    WHERE (LOWER(TRIM(bay_number)) = LOWER(TRIM(?)) OR LOWER(TRIM(bay_number)) = LOWER(TRIM(?))) AND is_active = TRUE
-  `, [existing.bay_code, existing.id]);
+  const supabase = getSupabaseAdmin();
+  const activeLots = await fetchAll(
+    (from, to) =>
+      supabase.from('stock_lots').select('id, bay_number').eq('is_active', true).order('id').range(from, to),
+    'deleteYardBay.checkLots'
+  );
 
-  const count = Number(activeLots[0]?.count || 0);
+  const codeNorm = existing.bay_code.trim().toLowerCase();
+  const idNorm = existing.id.trim().toLowerCase();
+  const count = activeLots.filter((l: any) => {
+    const b = String(l.bay_number || '').trim().toLowerCase();
+    return b === codeNorm || b === idNorm;
+  }).length;
+
   if (count > 0) {
-    throw new Error(`Cannot delete bay "${existing.bay_code}": ${count} active stock lot(s) are stored here. Reassign or clear the lots before deleting.`);
+    throw new Error(
+      `Cannot delete bay "${existing.bay_code}": ${count} active stock lot(s) are stored here. Reassign or clear the lots before deleting.`
+    );
   }
 
-  await execute(`DELETE FROM yard_bays WHERE id = ?`, [existing.id]);
+  const { error } = await supabase.from('yard_bays').delete().eq('id', existing.id);
+  assertNoSupabaseError(error, 'deleteYardBay');
   return { success: true, message: `Bay "${existing.bay_code}" deleted successfully.` };
 }
 
@@ -776,10 +696,7 @@ export async function getYardBaysData(): Promise<{
   totalOccupiedMt: number;
   overallOccupancyPercent: number;
 }> {
-  // 1. Fetch all active stock lots
   const lots = await getAdminStockLots();
-
-  // 2. Fetch bays dynamically from yard_bays table (PostgreSQL 18 authoritative)
   const rawBays = (await getAllYardBaysRaw()) || [];
 
   let totalCapacityMt = 0;
@@ -791,7 +708,6 @@ export async function getYardBaysData(): Promise<{
       totalCapacityMt += capMt;
     }
 
-    // Parse primary diameters: comma-separated or array
     let primaryDiameters: number[] = [];
     if (typeof def.primary_diameters === 'string') {
       primaryDiameters = def.primary_diameters
@@ -802,21 +718,19 @@ export async function getYardBaysData(): Promise<{
       primaryDiameters = (def.primary_diameters as any[]).map(Number).filter((n) => !isNaN(n));
     }
 
-    // Filter lots assigned to this bay (exact or case-insensitive code/id match)
     const matchedLots = lots.filter(
       (l) =>
         l.bay_number &&
         (l.bay_number.toLowerCase().trim() === def.bay_code.toLowerCase().trim() ||
-         l.bay_number.toLowerCase().trim() === def.id.toLowerCase().trim())
+          l.bay_number.toLowerCase().trim() === def.id.toLowerCase().trim())
     );
 
     const currentKg = matchedLots.reduce((acc, curr) => acc + Number(curr.quantity_kg || 0), 0);
     const currentMt = Number((currentKg / 1000.0).toFixed(3));
     totalOccupiedMt += currentMt;
 
-    const occupancyPercent = capMt > 0
-      ? Number(Math.min(100, Math.round((currentMt / capMt) * 100)))
-      : 0;
+    const occupancyPercent =
+      capMt > 0 ? Number(Math.min(100, Math.round((currentMt / capMt) * 100))) : 0;
 
     let status: 'optimal' | 'near_full' | 'low' | 'empty' = 'optimal';
     if (occupancyPercent === 0) {
@@ -847,9 +761,8 @@ export async function getYardBaysData(): Promise<{
     };
   });
 
-  const overallOccupancyPercent = totalCapacityMt > 0
-    ? Number(Math.round((totalOccupiedMt / totalCapacityMt) * 100))
-    : 0;
+  const overallOccupancyPercent =
+    totalCapacityMt > 0 ? Number(Math.round((totalOccupiedMt / totalCapacityMt) * 100)) : 0;
 
   return {
     bays,
@@ -860,20 +773,26 @@ export async function getYardBaysData(): Promise<{
 }
 
 /**
- * Admin: Update/relocate a stock lot's physical yard bay in PostgreSQL
+ * Admin: Update/relocate a stock lot's physical yard bay in Supabase
  */
 export async function updateStockLotBay(lotId: string, bayNumber: string | null): Promise<any> {
+  const supabase = getSupabaseAdmin();
   const now = new Date().toISOString();
-  await execute(
-    `UPDATE stock_lots SET bay_number = ?, updated_at = ? WHERE id = ?`,
-    [bayNumber ? bayNumber.trim() : null, now, lotId]
-  );
-  const updatedLot = await getStockLotById(lotId);
-  return updatedLot;
+
+  const { error } = await supabase
+    .from('stock_lots')
+    .update({
+      bay_number: bayNumber ? bayNumber.trim() : null,
+      updated_at: now,
+    })
+    .eq('id', lotId);
+
+  assertNoSupabaseError(error, 'updateStockLotBay');
+  return getStockLotById(lotId);
 }
 
 /**
- * Retrieve database system statistics for settings & diagnostics
+ * Retrieve Supabase database system statistics for settings & diagnostics
  */
 export async function getAdminDatabaseStats(): Promise<{
   engine: string;
@@ -884,38 +803,45 @@ export async function getAdminDatabaseStats(): Promise<{
   totalKg: number;
   serverTime: string;
 }> {
-  const [stockLotsCount, movementsCount, billsCount, docsCount, brandsCount, diametersCount, adminUsersCount, yardBaysCount] =
-    await Promise.all([
-      query<{ count: number }>('SELECT COUNT(*) as count FROM stock_lots'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM stock_movements'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM bills'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM bill_documents'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM brands'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM diameters'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM admin_users'),
-      query<{ count: number }>('SELECT COUNT(*) as count FROM yard_bays'),
-    ]);
+  const supabase = getSupabaseAdmin();
+  const tableNames = [
+    'stock_lots',
+    'stock_movements',
+    'bills',
+    'bill_documents',
+    'brands',
+    'diameters',
+    'admin_users',
+    'yard_bays',
+  ] as const;
 
-  const tonnageRes = await query<{ total_kg: number }>(
-    'SELECT COALESCE(SUM(quantity_kg), 0) as total_kg FROM stock_lots WHERE is_active = TRUE'
+  const [countResults, activeLots] = await Promise.all([
+    Promise.all(
+      tableNames.map((t) => supabase.from(t).select('id', { count: 'exact', head: true }))
+    ),
+    fetchAll(
+      (from, to) =>
+        supabase.from('stock_lots').select('quantity_kg').eq('is_active', true).order('id').range(from, to),
+      'getAdminDatabaseStats.tonnage'
+    ),
+  ]);
+
+  const tables: Record<string, number> = {};
+  tableNames.forEach((t, idx) => {
+    assertNoSupabaseError(countResults[idx].error, `getAdminDatabaseStats.${t}`);
+    tables[t] = Number(countResults[idx].count || 0);
+  });
+
+  const totalKg = activeLots.reduce(
+    (sum: number, row: any) => sum + Number(row.quantity_kg || 0),
+    0
   );
 
-  const totalKg = Number(tonnageRes[0]?.total_kg || 0);
-
   return {
-    engine: 'PostgreSQL 18.x (Localhost Service)',
-    database: 'thirupathi_steels',
-    port: 5432,
-    tables: {
-      stock_lots: Number(stockLotsCount[0]?.count || 0),
-      stock_movements: Number(movementsCount[0]?.count || 0),
-      bills: Number(billsCount[0]?.count || 0),
-      bill_documents: Number(docsCount[0]?.count || 0),
-      brands: Number(brandsCount[0]?.count || 0),
-      diameters: Number(diametersCount[0]?.count || 0),
-      admin_users: Number(adminUsersCount[0]?.count || 0),
-      yard_bays: Number(yardBaysCount[0]?.count || 0),
-    },
+    engine: 'Supabase (Managed PostgreSQL)',
+    database: 'supabase',
+    port: 443,
+    tables,
     totalTonnageMt: Number((totalKg / 1000.0).toFixed(3)),
     totalKg,
     serverTime: new Date().toISOString(),

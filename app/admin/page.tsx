@@ -97,7 +97,7 @@ export default function SaasAdminDashboardPage() {
             <div className="mb-4">
               <h2 className="text-xl font-extrabold text-[#111827]">New Inward Stock Lot Entry</h2>
               <p className="text-xs text-steel-500 mt-0.5">
-                Record physical TMT inward rebar bundles into PostgreSQL inventory ledger.
+                Record physical TMT inward rebar bundles into the Supabase inventory ledger.
               </p>
             </div>
 

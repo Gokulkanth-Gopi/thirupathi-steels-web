@@ -1,4 +1,4 @@
-import { query, execute } from './index';
+import { getSupabaseAdmin, assertNoSupabaseError } from './index';
 
 export interface YardSettingRow {
   key: string;
@@ -35,21 +35,24 @@ export const DEFAULT_YARD_SETTINGS: YardSettingsMap = {
   unit_of_storage: 'Kilograms (kg)',
   weighbridge_gate: 'Gate 1 (Electronic Computerized Weighbridge)',
   weighbridge_status: 'Calibrated & Operational',
-  dispatch_notes: 'Direct arterial highway access along Chennai Bye Pass for trailer flatbeds with instant computerized tare/gross printouts.',
+  dispatch_notes:
+    'Direct arterial highway access along Chennai Bye Pass for trailer flatbeds with instant computerized tare/gross printouts.',
 };
 
 /**
- * Retrieve all yard operational settings as a structured object
+ * Retrieve all yard operational settings from Supabase as a structured map
  */
 export async function getYardSettings(): Promise<YardSettingsMap> {
   try {
-    const rows = await query<YardSettingRow>(
-      `SELECT key, value, label, category, updated_at FROM yard_settings`
-    );
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from('yard_settings')
+      .select('key, value, label, category, updated_at');
+
+    assertNoSupabaseError(error, 'getYardSettings');
 
     const map: any = { ...DEFAULT_YARD_SETTINGS };
-
-    for (const r of rows) {
+    for (const r of (data || []) as YardSettingRow[]) {
       if (r.key === 'low_stock_threshold_kg') {
         const num = Number(r.value);
         map[r.key] = !isNaN(num) && num > 0 ? num : DEFAULT_YARD_SETTINGS.low_stock_threshold_kg;
@@ -60,42 +63,34 @@ export async function getYardSettings(): Promise<YardSettingsMap> {
 
     return map;
   } catch (error) {
-    console.warn('Failed to fetch yard settings from database, using defaults:', error);
+    console.warn('Failed to fetch yard settings from Supabase, using defaults:', error);
     return DEFAULT_YARD_SETTINGS;
   }
 }
 
 /**
- * Update one or more yard operational settings in PostgreSQL
+ * Update one or more yard operational settings in Supabase
  */
 export async function updateYardSettings(
   updates: Partial<YardSettingsMap>
 ): Promise<YardSettingsMap> {
+  const supabase = getSupabaseAdmin();
   const now = new Date().toISOString();
 
-  for (const [key, val] of Object.entries(updates)) {
-    if (val === undefined || val === null) continue;
-    const strVal = String(val).trim();
+  const rowsToUpsert = Object.entries(updates)
+    .filter(([, val]) => val !== undefined && val !== null)
+    .map(([key, val]) => ({
+      key,
+      value: String(val).trim(),
+      updated_at: now,
+    }));
 
-    await execute(
-      `INSERT INTO yard_settings (key, value, updated_at) 
-       VALUES (?, ?, ?)
-       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at`,
-      [key, strVal, now]
-    );
+  if (rowsToUpsert.length > 0) {
+    const { error } = await supabase
+      .from('yard_settings')
+      .upsert(rowsToUpsert, { onConflict: 'key' });
+    assertNoSupabaseError(error, 'updateYardSettings');
   }
 
-  // lots carry their status, so a new limit has to be applied to the stock already in the yard
-  if (updates.low_stock_threshold_kg !== undefined) {
-    await execute(
-      `UPDATE stock_lots SET stock_status = CASE
-         WHEN quantity_kg <= 0 THEN 'out_of_stock'
-         WHEN quantity_kg <= ? THEN 'low_stock'
-         ELSE 'in_stock' END`,
-      [updates.low_stock_threshold_kg]
-    );
-  }
-
-  return await getYardSettings();
+  return getYardSettings();
 }
-

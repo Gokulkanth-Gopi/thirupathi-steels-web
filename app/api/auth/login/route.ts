@@ -1,6 +1,6 @@
 import { errorStatus } from '@/lib/api-error';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { getSupabaseAdmin, assertNoSupabaseError } from '@/lib/db';
 import {
   verifyPassword,
   setSessionCookie,
@@ -52,13 +52,18 @@ export async function POST(request: NextRequest) {
 
     let user: AdminUser | null = null;
 
-    const rows = await query<AdminUser & { password_hash: string }>(
-      'SELECT * FROM admin_users WHERE username = ? AND is_active = TRUE LIMIT 1',
-      [username]
-    );
+    const supabase = getSupabaseAdmin();
+    const { data: rows, error } = await supabase
+      .from('admin_users')
+      .select('*')
+      .eq('username', username)
+      .eq('is_active', true)
+      .limit(1);
 
-    if (rows.length > 0 && verifyPassword(password, rows[0].password_hash)) {
-      const { password_hash: _, ...found } = rows[0];
+    assertNoSupabaseError(error, 'login');
+
+    if (rows && rows.length > 0 && verifyPassword(password, rows[0].password_hash)) {
+      const { password_hash: _, ...found } = rows[0] as AdminUser & { password_hash: string };
       user = found;
     }
 
